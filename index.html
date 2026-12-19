@@ -27,6 +27,9 @@
   --body:"Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --num:"Bodoni Moda", "Hahmlet", Georgia, serif;
   --orbD:200px; --orbXv:50vw; --orbYv:50vh;
+  /* 운세마다 바뀌는 수정구 오라 색 (JS가 --a1/--a2를 덮어쓴다) */
+  --a1:255,224,150; --a2:170,110,255;
+  --a1hex:#e7b158; --a2hex:#8e5bd8; --ahi:#ffe2a3;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{height:100%; margin:0; overflow:hidden; overscroll-behavior:none;}
@@ -76,14 +79,14 @@ button{font-family:inherit;}
   position:absolute; inset:0; border-radius:50%;
   background:
     radial-gradient(circle at 34% 28%, rgba(255,250,240, calc(.18 + .18 * var(--c))) 0%, rgba(255,240,220,.06) 14%, rgba(255,255,255,0) 32%),
-    radial-gradient(circle at 50% 52%, rgba(255,224,150, calc(.05 + .22 * var(--c))) 0%, rgba(255,190,110,0) 46%),
-    radial-gradient(circle at 50% 50%, rgba(120,70,200, calc(.10 + .22 * var(--c))) 0%, rgba(70,30,120,.16) 55%, rgba(25,8,42,.34) 86%, rgba(12,4,22,.50) 100%);
+    radial-gradient(circle at 50% 52%, rgba(var(--a1), calc(.05 + .22 * var(--c))) 0%, rgba(var(--a1), 0) 46%),
+    radial-gradient(circle at 50% 50%, rgba(var(--a2), calc(.10 + .22 * var(--c))) 0%, rgba(var(--a2), .16) 55%, rgba(25,8,42,.34) 86%, rgba(12,4,22,.50) 100%);
   box-shadow:
-    inset 0 0 calc(20px + 30px * var(--c)) rgba(190,150,255, calc(.26 + .40 * var(--c))),
+    inset 0 0 calc(20px + 30px * var(--c)) rgba(var(--a2), calc(.26 + .40 * var(--c))),
     inset -14px -20px 46px rgba(8,2,18,.52),
-    inset 8px 10px 26px rgba(255,230,190, calc(.05 + .18 * var(--c))),
-    0 0 calc(26px + 60px * var(--c)) rgba(170,110,255, calc(.16 + .48 * var(--c))),
-    0 0 calc(60px + 120px * var(--c)) rgba(255,190,110, calc(.02 + .22 * var(--c)));
+    inset 8px 10px 26px rgba(var(--a1), calc(.05 + .18 * var(--c))),
+    0 0 calc(26px + 60px * var(--c)) rgba(var(--a2), calc(.16 + .48 * var(--c))),
+    0 0 calc(60px + 120px * var(--c)) rgba(var(--a1), calc(.02 + .22 * var(--c)));
 }
 .orb-glint{
   position:absolute; left:13%; top:9%; width:34%; height:21%; border-radius:50%;
@@ -92,12 +95,12 @@ button{font-family:inherit;}
 }
 .orb-glint2{
   position:absolute; right:15%; bottom:15%; width:18%; height:11%; border-radius:50%;
-  background:radial-gradient(closest-side, rgba(255,214,150,.5), rgba(255,200,120,0));
+  background:radial-gradient(closest-side, rgba(var(--a1), .5), rgba(var(--a1), 0));
   filter:blur(1.5px); transform:rotate(-32deg); opacity:calc(.30 + .45 * var(--c));
 }
 .orb-rim{
   position:absolute; inset:0; border-radius:50%;
-  box-shadow:inset 0 0 0 1.5px rgba(255,238,212,.42), inset 0 0 0 4px rgba(200,170,255, calc(.05 + .16 * var(--c)));
+  box-shadow:inset 0 0 0 1.5px rgba(255,238,212,.42), inset 0 0 0 4px rgba(var(--a2), calc(.05 + .16 * var(--c)));
 }
 .orb-omen{
   position:absolute; inset:10%; display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -110,11 +113,11 @@ button{font-family:inherit;}
   background:radial-gradient(closest-side, rgba(13,5,26,.62) 0%, rgba(13,5,26,.42) 55%, rgba(13,5,26,0) 82%);
 }
 .revealed .orb-omen{opacity:1; transform:scale(1);}
-.orb-omen .sig{width:calc(var(--orbD) * .19); height:calc(var(--orbD) * .19); fill:#ffe6b0; filter:drop-shadow(0 0 calc(var(--orbD) * .04) rgba(255,215,140,.95));}
+.orb-omen .sig{width:calc(var(--orbD) * .19); height:calc(var(--orbD) * .19); fill:var(--ahi, #ffe6b0); filter:drop-shadow(0 0 calc(var(--orbD) * .04) rgba(var(--a1), .95));}
 .orb-omen p{
   margin:0; font-family:var(--display); font-weight:600;
   font-size:calc(var(--orbD) * .082); line-height:1.36; color:#fff7e6;
-  text-shadow:0 0 calc(var(--orbD) * .05) rgba(255,220,150,.95), 0 1px 4px rgba(24,6,44,.95), 0 0 2px rgba(30,8,50,.95);
+  text-shadow:0 0 calc(var(--orbD) * .05) rgba(var(--a1), .95), 0 1px 4px rgba(24,6,44,.95), 0 0 2px rgba(30,8,50,.95);
   word-break:keep-all;
 }
 #orbHit{position:absolute; inset:0; border-radius:50%; cursor:grab; touch-action:none; outline:none;}
@@ -150,7 +153,7 @@ button{font-family:inherit;}
 #fxCv{position:fixed; inset:0; width:100%; height:100%; z-index:8; pointer-events:none;}
 #flash{
   position:fixed; inset:0; z-index:9; pointer-events:none; opacity:0;
-  background:radial-gradient(circle at var(--orbXv) var(--orbYv), rgba(255,246,225,.96) 0%, rgba(220,180,255,.75) 14%, rgba(150,90,230,.42) 30%, rgba(90,40,170,0) 56%);
+  background:radial-gradient(circle at var(--orbXv) var(--orbYv), rgba(255,246,225,.96) 0%, rgba(var(--a1), .76) 14%, rgba(var(--a2), .42) 30%, rgba(var(--a2), 0) 56%);
 }
 #flash.go{animation:flashgo .95s ease-out both;}
 @keyframes flashgo{0%{opacity:0;} 18%{opacity:1;} 100%{opacity:0;}}
@@ -207,7 +210,7 @@ body.revealed:not(.sheet-open) #bar{opacity:1; pointer-events:auto; transform:tr
 }
 body.sheet-open #sheet{transform:translate(-50%, 0);}
 body:not(.sheet-open) #sheet{pointer-events:none;}
-#sheet::before{content:""; position:absolute; left:0; right:0; top:0; height:170px; border-radius:26px 26px 0 0; background:radial-gradient(90% 100% at 50% 0%, rgba(190,120,255,.17), rgba(190,120,255,0) 70%); pointer-events:none;}
+#sheet::before{content:""; position:absolute; left:0; right:0; top:0; height:170px; border-radius:26px 26px 0 0; background:radial-gradient(90% 100% at 50% 0%, rgba(var(--a2), .17), rgba(var(--a2), 0) 70%); pointer-events:none;}
 .sheet-grip{flex:0 0 auto; width:42px; height:4px; border-radius:2px; margin:10px auto 2px; background:linear-gradient(90deg, rgba(240,200,130,.25), rgba(255,225,170,.75), rgba(240,200,130,.25)); position:relative; z-index:1;}
 #sheetScroll{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:4px 18px 20px; position:relative; z-index:1;}
 #sheetScroll::-webkit-scrollbar{width:0; height:0;}
@@ -215,7 +218,7 @@ body:not(.sheet-open) #sheet{pointer-events:none;}
 .sh-head{text-align:center; padding:4px 0 12px;}
 .sh-date{margin:0; font-size:12.5px; letter-spacing:.14em; color:#e5ba78; font-weight:600;}
 .sh-title{margin:3px 0 0; font-family:var(--display); font-weight:600; font-size:14px; letter-spacing:.34em; color:#c9a7e8; padding-left:.34em;}
-.sh-omen{margin:11px auto 2px; max-width:30ch; font-family:var(--display); font-weight:600; font-size:21px; line-height:1.5; color:#fff1d4; text-shadow:0 0 18px rgba(255,200,120,.35); word-break:keep-all;}
+.sh-omen{margin:11px auto 2px; max-width:30ch; font-family:var(--display); font-weight:600; font-size:21px; line-height:1.5; color:#fff1d4; text-shadow:0 0 18px rgba(var(--a1), .38); word-break:keep-all;}
 .sh-omen::before{content:"“"; color:#e7b96e; margin-right:1px;}
 .sh-omen::after{content:"”"; color:#e7b96e; margin-left:1px;}
 
@@ -241,7 +244,7 @@ body:not(.sheet-open) #sheet{pointer-events:none;}
 .cat-score{font-family:var(--num); font-size:22px; font-weight:600; color:#ffe0a3;}
 .cat-score small{font-size:11px; color:#b79cc4; margin-left:2px;}
 .cat-bar{height:6px; border-radius:3px; background:rgba(255,230,190,.10); overflow:hidden; margin:7px 0 8px;}
-.cat-bar i{display:block; height:100%; width:0; border-radius:3px; background:linear-gradient(90deg, #8e5bd8, #e7b158 72%, #ffe2a3); box-shadow:0 0 10px rgba(240,190,110,.55); transition:width 1s cubic-bezier(.2,.8,.2,1);}
+.cat-bar i{display:block; height:100%; width:0; border-radius:3px; background:linear-gradient(90deg, var(--a2hex, #8e5bd8), var(--a1hex, #e7b158) 72%, var(--ahi, #ffe2a3)); box-shadow:0 0 10px rgba(var(--a1), .5); transition:width 1s cubic-bezier(.2,.8,.2,1);}
 #sheet.show-bars .cat-bar i{width:var(--v);}
 .cat p{margin:0; font-size:14px; line-height:1.55; color:#dccfc4; word-break:keep-all;}
 
@@ -291,9 +294,9 @@ body:not(.sheet-open) #sheet{pointer-events:none;}
       <svg id="ring" viewBox="0 0 200 200" aria-hidden="true">
         <defs>
           <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0" stop-color="#ffe6a8" />
-            <stop offset=".5" stop-color="#f0b65a" />
-            <stop offset="1" stop-color="#b98bff" />
+            <stop id="ringS0" offset="0" stop-color="#ffe6a8" />
+            <stop id="ringS1" offset=".5" stop-color="#f0b65a" />
+            <stop id="ringS2" offset="1" stop-color="#b98bff" />
           </linearGradient>
           <filter id="ringGlow" x="-60%" y="-60%" width="220%" height="220%">
             <feGaussianBlur stdDeviation="2.2" result="b" />
@@ -316,7 +319,7 @@ body:not(.sheet-open) #sheet{pointer-events:none;}
           <p id="omenText"></p>
         </div>
       </div>
-      <div id="orbHit" role="button" tabindex="0" aria-label="수정구를 문질러 오늘의 운세 보기"></div>
+      <div id="orbHit" role="button" tabindex="0" aria-label="수정구를 1분 동안 문질러 오늘의 운세 보기"></div>
     </div>
   </div>
   <canvas id="ambientCv"></canvas>
@@ -348,7 +351,7 @@ body:not(.sheet-open) #sheet{pointer-events:none;}
     <path d="M11.5 2.6c.5 3.9 2 5.4 5.9 5.9-3.9.5-5.4 2-5.9 5.9-.5-3.9-2-5.4-5.9-5.9 3.9-.5 5.4-2 5.9-5.9Z"/>
     <path d="M18.6 14.4c.3 2.1 1.1 2.9 3.2 3.2-2.1.3-2.9 1.1-3.2 3.2-.3-2.1-1.1-2.9-3.2-3.2 2.1-.3 2.9-1.1 3.2-3.2Z"/>
   </svg>
-  <span id="hintText">수정구를 문질러 보세요</span>
+  <span id="hintText">수정구를 1분 문질러 보세요</span>
 </div>
 
 <div id="bar">
@@ -380,7 +383,7 @@ body:not(.sheet-open) #sheet{pointer-events:none;}
       </div>
       <blockquote id="shSaying"></blockquote>
     </div>
-    <p class="sh-foot-note">내일의 수정구는 또 다른 빛을 담습니다 · 운세는 날짜가 바뀌면 새로워집니다</p>
+    <p class="sh-foot-note">문지를 때마다 새로운 빛을 담습니다 · 오늘의 마지막 운세는 다시 열어도 이어집니다</p>
   </div>
   <div class="sheet-actions">
     <button type="button" class="pill ghost" id="btnRerub">다시 문질러 보기</button>
@@ -412,6 +415,24 @@ body:not(.sheet-open) #sheet{pointer-events:none;}
     <symbol id="sig-flame" viewBox="0 0 100 100">
       <path d="M50 5c9 20 31 31 27 58-3 19-15 32-27 32S26 82 23 63c-4-27 18-38 27-58Z"/>
       <path d="M50 48c4 10 13 15 11 27-1 8-6 14-11 14s-10-6-11-14c-2-12 7-17 11-27Z" fill="#20112f"/>
+    </symbol>
+    <symbol id="sig-eye" viewBox="0 0 100 100">
+      <path d="M6 50c15-22 73-22 88 0-15 22-73 22-88 0Z"/>
+      <circle cx="50" cy="50" r="16" fill="#20112f"/>
+      <circle cx="50" cy="50" r="7"/>
+    </symbol>
+    <symbol id="sig-key" viewBox="0 0 100 100">
+      <circle cx="30" cy="50" r="18"/>
+      <circle cx="30" cy="50" r="7.5" fill="#20112f"/>
+      <path d="M48 43h44v14H80v12H67V57H48Z"/>
+    </symbol>
+    <symbol id="sig-bell" viewBox="0 0 100 100">
+      <path d="M50 8c4 0 7 3 7 7v4c14 3 23 16 23 33v13l8 10H12l8-10V52c0-17 9-30 23-33v-4c0-4 3-7 7-7Z"/>
+      <circle cx="50" cy="86" r="7"/>
+    </symbol>
+    <symbol id="sig-diamond" viewBox="0 0 100 100">
+      <path d="M50 6 86 38 50 94 14 38Z"/>
+      <path d="M16 38h68M50 8 33 38l17 40 17-40L50 8" fill="none" stroke="#20112f" stroke-width="4" stroke-linejoin="round"/>
     </symbol>
   </defs>
 </svg>
@@ -482,7 +503,75 @@ const OMENS = [
   '흔들리던 등불이 제자리를 찾는다',
   '한 모금의 차가 생각을 맑게 한다',
   '달빛이 드는 창가에 답이 놓여 있다',
-  '어제의 수고가 오늘의 여유로 돌아온다'
+  '어제의 수고가 오늘의 여유로 돌아온다',
+  '밤이 깊을수록 별은 가까워진다',
+  '첫 숟갈보다 마지막 숟갈이 더 달다',
+  '꺾인 가지에서 새순이 돋는다',
+  '강물은 돌을 만나 노래를 부른다',
+  '오래 묵은 항아리일수록 향이 깊다',
+  '침묵은 때로 가장 정직한 대답이다',
+  '하나를 놓으면 둘이 들어온다',
+  '비 온 뒤 흙냄새에 좋은 기운이 섞여 있다',
+  '별은 보는 이가 없어도 빛난다',
+  '겨울나무는 봄을 미리 알고 서 있다',
+  '오늘의 발걸음이 내일의 지도가 된다',
+  '낮은 곳으로 흐르는 물이 가장 멀리 간다',
+  '촛불은 바람을 만나야 춤을 춘다',
+  '문 앞의 신발 한 켤레가 좋은 손님을 알린다',
+  '지나간 계절도 옷장에 향기를 남긴다',
+  '실 한 올이 끊어져도 천은 다시 짜인다',
+  '달의 뒷면에도 빛이 없지는 않다',
+  '작은 가방에 큰 길이 들어 있다',
+  '아침의 첫 소식이 하루의 씨앗이 된다',
+  '빈 잔은 무엇이든 담을 수 있다',
+  '산등성이를 넘으면 또 다른 산이 반긴다',
+  '오래된 편지에는 아직 온기가 남아 있다',
+  '바닥을 본 우물이 가장 맑다',
+  '손끝의 온기가 굳은 마음을 녹인다',
+  '별똥별은 빠르되 길게 남는다',
+  '조용한 새가 높이 난다',
+  '오늘은 천천히 씻은 쌀이 더 밥이 된다',
+  '길가의 들꽃은 누가 심지 않아도 핀다',
+  '낮잠 한숨이 오후의 무게를 덜어 준다',
+  '오래 기다린 배는 좋은 바람을 만난다',
+  '창문을 여니 바깥의 냄새가 어제와 다르다',
+  '달걀은 깨져야 비로소 길이 된다',
+  '고요한 연못에 별 하나가 먼저 온다',
+  '두 손을 모으면 받을 것이 더 커진다',
+  '오늘의 지도에는 작고 좋은 길이 숨어 있다',
+  '차가운 물 한 잔이 과한 열을 가라앉힌다',
+  '이불을 걷으면 새 아침이 시작된다',
+  '천천히 익은 과일이 가장 달다',
+  '오래된 나무 그늘에서 잠시 쉬어 가라',
+  '종이 위에 떨어진 먹 한 방울이 산이 된다',
+  '한 번의 정직한 말이 열 번의 변명을 이긴다',
+  '별자리는 어두워야 또렷해진다',
+  '바다는 돌려줄 줄 알아서 넓다',
+  '오늘의 작은 결심이 내일의 관성이 된다',
+  '낡은 등잔에도 기름을 부으면 빛이 난다',
+  '낯선 길에서 만난 이가 오래 남는다',
+  '달빛은 발밑을 비추기에 충분하다',
+  '숨어 있던 달걀 하나가 아침을 부른다',
+  '굽은 길이 풍경을 더 가깝게 보여 준다',
+  '오늘 문을 두드리면 누군가 대답할 것이다',
+  '짧은 낮잠이 긴 걱정을 데려간다',
+  '책장을 넘기면 새 바람이 들어온다',
+  '작은 등불 하나면 밤길이 무섭지 않다',
+  '파도는 뒤로 물러나야 더 높이 친다',
+  '말을 아끼는 밤에 귀한 꿈이 온다',
+  '따뜻한 손이 차가운 유리를 맑게 닦는다',
+  '지나간 비는 새싹의 거름이 된다',
+  '들르는 길에 복이 놓여 있을 수 있다',
+  '별이 가득한 밤에는 소원도 많아진다',
+  '한 걸음이 모여 열 리가 된다',
+  '낡은 시계도 잘 맞춰 주면 제 몫을 한다',
+  '오늘의 바람은 새 방향을 알리려 분다',
+  '겉이 거친 돌 속에 옥이 들어 있다',
+  '잠시 멈춘 시계가 고치는 이를 기다린다',
+  '숲길에서 만난 이슬이 옷깃을 반짝인다',
+  '고요한 마음에는 답이 먼저 찾아온다',
+  '해 질 녘 하늘이 하루를 예쁘게 접는다',
+  '오늘의 운은 작은 용기 위에 앉아 있다'
 ];
 const OVERALL = {
   high: [
@@ -490,21 +579,54 @@ const OVERALL = {
     '별들이 나란히 자리를 잡았습니다. 기대한 것보다 조금 더 나은 결과가 손끝에 닿는 날입니다.',
     '구름 사이로 길이 환하게 드러납니다. 자신감을 조금만 보태면 좋은 소식이 따라옵니다.',
     '오늘의 기운이 당신의 편입니다. 머뭇거리던 한 걸음을 내디디면 바람이 등을 밀어 줄 것입니다.',
-    '붉은 촛불이 흔들림 없이 타오릅니다. 중요한 자리에서 당신의 말이 힘을 가집니다.'
+    '붉은 촛불이 흔들림 없이 타오릅니다. 중요한 자리에서 당신의 말이 힘을 가집니다.',
+    '수정구 안 가득 금빛이 고입니다. 오늘 건넨 첫마디가 하루의 흐름을 부드럽게 열어 줄 것입니다.',
+    '맑은 별빛이 길을 밝힙니다. 오늘은 당신이 기대한 것보다 한 걸음 앞서 나갈 수 있는 날입니다.',
+    '수정구의 안개가 걷히며 환한 빛이 쏟아집니다. 오랫동안 준비해 온 일이 마침내 제자리를 찾습니다.',
+    '행운의 별들이 모두 고개를 들었습니다. 평소보다 대담하게 결정해도 좋은 날입니다.',
+    '수정구가 따뜻하게 빛납니다. 당신의 성실함이 주변에서 인정받고, 그에 걸맞은 응답이 돌아옵니다.',
+    '바람이 잔잔히 돛을 밀어 줍니다. 오늘의 일은 생각보다 수월하게 풀리고 마무리도 깔끔합니다.',
+    '별의 궤도가 당신에게 맞춰졌습니다. 작은 선택 하나하나가 좋은 쪽으로 이어지는 날입니다.',
+    '수정구의 빛이 잔잔히 번지며 좋은 소식을 예고합니다. 누군가에게 먼저 손을 내밀어 보세요.',
+    '촛불이 길고 곧게 타오릅니다. 오늘은 집중력이 좋아 중요한 일을 매듭짓기에 알맞습니다.',
+    '하늘의 별이 총총해진 듯 눈부신 하루입니다. 부지런한 발걸음이 행운을 불러들입니다.',
+    '수정구가 맑은 종소리처럼 울립니다. 오늘이라면 미뤄 온 연락이나 약속이 기분 좋게 이뤄집니다.',
+    '황금빛 안개가 부드럽게 퍼집니다. 재능을 조금만 드러내도 주변의 박수가 따라옵니다.'
   ],
   mid: [
     '수정구에 잔잔한 물결이 이는 날입니다. 서두르지 않으면 무난하게 흘러가고, 작은 즐거움 하나를 챙길 수 있습니다.',
     '빛이 고르게 퍼집니다. 큰 변화보다는 익숙한 일상 속에서 작은 행운이 보일 것입니다.',
     '별빛이 가늘지만 꾸준합니다. 해야 할 일을 하나씩 정리하면 저녁에는 마음이 가볍습니다.',
     '잔잔한 안개가 낀 듯 조금 흐린 기운입니다. 중요한 결정은 조금 더 살펴보고, 평소 하던 방식대로 가면 됩니다.',
-    '무난함 속에 작은 반전이 숨어 있습니다. 주변을 한 번 더 살피면 귀한 것을 놓치지 않습니다.'
+    '무난함 속에 작은 반전이 숨어 있습니다. 주변을 한 번 더 살피면 귀한 것을 놓치지 않습니다.',
+    '수정구의 빛이 고르게 퍼집니다. 한 가지 일에 집중하기보다 균형을 지키면 하루가 편안합니다.',
+    '별빛이 잔잔히 흔들립니다. 작은 실수가 있을 수 있지만 웃어넘기면 금세 흘러갑니다.',
+    '평범하지만 단단한 하루입니다. 오늘 해 둔 정돈이 내일의 시간을 벌어 줍니다.',
+    '수정구가 은은하게 빛납니다. 기대하지 않았던 곳에서 소소한 기쁨을 발견할 수 있습니다.',
+    '흐름이 무난하게 이어집니다. 큰 욕심만 내려놓으면 마음 편한 하루가 될 것입니다.',
+    '수정구의 안개가 가만히 머뭅니다. 오늘은 속도를 조금 늦추면 놓치던 것이 눈에 들어옵니다.',
+    '별들 사이 간격이 고릅니다. 주변 사람과 보폭을 맞추면 일도 관계도 수월해집니다.',
+    '잔물결이 잔잔히 퍼지는 날입니다. 익숙한 루틴을 지키는 것이 가장 좋은 선택입니다.',
+    '수정구가 담백한 빛을 냅니다. 무리하기보다 오늘 할 수 있는 만큼만 해도 충분합니다.',
+    '하루의 방향이 완만하게 잡힙니다. 작은 메모 하나가 나중에 큰 도움이 됩니다.',
+    '별빛이 구름 사이를 오갑니다. 오후로 갈수록 기운이 조금씩 맑아질 것입니다.'
   ],
   low: [
     '수정구의 안개가 짙습니다. 기대를 낮추고 몸을 아끼면 내일의 기운이 더 밝게 찾아옵니다.',
     '별들이 흐릿하게 보이는 날입니다. 서두르면 엇갈리기 쉬우니 한 박자 쉬어 가는 것이 좋습니다.',
     '기운이 살짝 처져 있습니다. 무리한 약속은 미루고 익숙한 것 안에서 편안함을 찾으세요.',
     '빛이 잠시 구름 뒤에 숨었습니다. 오늘은 이기기보다 지키는 쪽이 이득입니다.',
-    '바람이 거꾸로 부는 날입니다. 새로 시작하기보다 정리와 점검에 힘을 쓰면 좋습니다.'
+    '바람이 거꾸로 부는 날입니다. 새로 시작하기보다 정리와 점검에 힘을 쓰면 좋습니다.',
+    '수정구의 빛이 잠시 흔들립니다. 서두른 결정은 미루고, 익숙한 길로 돌아가면 편안합니다.',
+    '안개가 낀 듯 마음이 조금 무거운 날입니다. 따뜻한 차 한 잔과 짧은 휴식이 큰 위로가 됩니다.',
+    '별빛이 가늘어졌습니다. 오늘은 남을 위해 애쓰기보다 자신을 돌보는 데 마음을 쓰세요.',
+    '흐린 날의 등불처럼 빛이 약해졌습니다. 작은 일에도 여유를 두면 탈 없이 지나갑니다.',
+    '수정구에 자주 없던 그늘이 드립니다. 중요한 선택은 하루쯤 묵혀 두었다가 다시 보세요.',
+    '흐름이 잠시 막힌 듯 답답할 수 있습니다. 안 되는 일은 잊고 잘되는 일 하나에 집중하세요.',
+    '별이 구름에 가려졌습니다. 오늘은 새 약속을 잡기보다 지난 일을 마무리하기에 좋습니다.',
+    '기운이 조용히 가라앉아 있습니다. 몸을 따뜻하게 하고 일찍 쉬면 내일이 한결 가뿐합니다.',
+    '수정구의 물결이 거칠게 인 날입니다. 말을 아끼고 한 박자 천천히 움직이면 무사히 지나갑니다.',
+    '구름이 조금 두껍습니다. 오늘은 큰 기대 대신 잔잔한 일상 속 편안함을 챙기세요.'
   ]
 };
 const MONEY = {
@@ -513,21 +635,49 @@ const MONEY = {
     '금빛 기운이 함께합니다. 큰 지출보다는 알뜰하게 고른 한 가지가 만족을 줄 것입니다.',
     '들어오는 길이 열려 있습니다. 평소 눈여겨보던 혜택이나 할인이 당신을 기다립니다.',
     '재물의 별이 반짝입니다. 작은 저축이나 지출 점검에 좋은 결과가 따릅니다.',
-    '뜻밖의 씀씀이가 오히려 이득이 됩니다. 다만 충동구매만은 한 템포 쉬어 가세요.'
+    '뜻밖의 씀씀이가 오히려 이득이 됩니다. 다만 충동구매만은 한 템포 쉬어 가세요.',
+    '재물운이 활짝 열립니다. 오래 미뤄 둔 청구서나 정산을 오늘 처리하면 속이 시원해집니다.',
+    '금전의 흐름이 원활합니다. 작은 부업이나 제안이 생각보다 쏠쏠한 수익으로 이어질 수 있습니다.',
+    '재물의 별이 높이 떠올랐습니다. 지출 계획을 세워 두면 예상보다 넉넉하게 남습니다.',
+    '들어오는 복이 여럿입니다. 고마운 환급이나 돌려받을 돈이 기분 좋게 찾아옵니다.',
+    '지갑이 든든해지는 날입니다. 평소 아끼던 물건을 현명하게 고르면 오래도록 만족합니다.',
+    '금빛 물결이 넉넉하게 밀려옵니다. 오늘의 거래나 계약은 당신에게 유리하게 흘러갑니다.',
+    '재물운이 맑게 빛납니다. 작은 금액이라도 꼼꼼히 챙기면 알찬 결과가 따라옵니다.',
+    '뜻밖의 이득이 미소를 부릅니다. 다만 주변의 달콤한 권유는 조건을 확인한 뒤에 응하세요.',
+    '수입의 물꼬가 트이는 날입니다. 협상이나 거래에서 좋은 조건을 손에 넣을 수 있습니다.'
   ],
   mid: [
     '수입과 지출이 균형을 이룹니다. 오늘은 쓰는 것보다 기록해 두는 것이 내일의 재물을 지킵니다.',
     '큰 이득은 없어도 손해는 없는 하루입니다. 필요한 것만 사면 지갑이 든든합니다.',
     '돈의 흐름이 잔잔합니다. 작은 금액이라도 확인을 두 번 하면 손실을 막습니다.',
     '무난한 재정운입니다. 남에게 빌려주는 일만 피하면 편안합니다.',
-    '새는 돈은 작은 습관에서 옵니다. 오늘 구독이나 자동결제를 한 번 살펴보세요.'
+    '새는 돈은 작은 습관에서 옵니다. 오늘 구독이나 자동결제를 한 번 살펴보세요.',
+    '재물의 흐름이 고르게 유지됩니다. 충동보다 계획대로 쓰면 지갑이 한결 편안합니다.',
+    '큰 변화는 없지만 작은 이득이 있습니다. 오늘 받은 혜택이나 쿠폰을 잘 챙겨 보세요.',
+    '수입과 지출이 제자리를 잡습니다. 카드 명세서를 한 번 훑어보면 새는 돈을 막습니다.',
+    '평범한 재정운입니다. 큰 지출은 내일로 미루고 오늘은 필요한 것만 챙기세요.',
+    '돈의 흐름이 잔잔합니다. 오늘은 벌기보다 모으는 데 마음을 두면 좋습니다.',
+    '소소한 정산이 오가는 날입니다. 거래 내역을 확인하면 뜻밖의 이득을 발견할 수 있습니다.',
+    '재물운이 무난합니다. 가격 비교를 한 번 더 하면 만족스러운 선택을 할 수 있습니다.',
+    '들어오고 나가는 돈이 비슷합니다. 오늘의 지출은 꼭 필요한 곳에만 쓰세요.',
+    '지갑 사정이 평온합니다. 오래 미뤄 둔 신청서나 서류를 정리하면 나중에 도움이 됩니다.'
   ],
   low: [
     '지출이 새기 쉬운 날입니다. 지갑을 열기 전에 하루만 더 생각해 보세요.',
     '돈의 기운이 잠시 가라앉았습니다. 큰 결정이나 충동구매는 내일로 미루는 편이 안전합니다.',
     '뜻밖의 지출이 생길 수 있습니다. 미리 여유분을 떼어 두면 마음이 덜 흔들립니다.',
     '재물의 별이 구름 뒤에 있습니다. 오늘은 벌기보다 지키기에 집중하세요.',
-    '유혹적인 제안이 들어올 수 있습니다. 조건을 꼼꼼히 읽기 전에는 수락하지 마세요.'
+    '유혹적인 제안이 들어올 수 있습니다. 조건을 꼼꼼히 읽기 전에는 수락하지 마세요.',
+    '지갑에 구멍이 날 수 있는 날입니다. 작은 결제도 멈춰 서서 한 번 더 생각하세요.',
+    '재물운이 잠시 흐립니다. 오늘은 큰 지출을 피하고 현금 흐름을 점검해 보세요.',
+    '충동구매의 유혹이 강합니다. 사고 싶은 것이 있다면 장바구니에만 담아 두세요.',
+    '예상치 못한 지출이 찾아올 수 있습니다. 작은 여유금을 남겨 두면 든든합니다.',
+    '금전 문제로 신경 쓸 일이 생길 수 있습니다. 서류와 금액을 두 번 확인하세요.',
+    '재물의 기운이 뒤처져 있습니다. 오늘은 나누기보다 모으는 쪽이 안전합니다.',
+    '돈이 새어 나가기 쉬운 날입니다. 구독과 자동결제를 점검하면 손해를 줄일 수 있습니다.',
+    '반짝이는 제안 뒤에 조건이 숨어 있을 수 있습니다. 계약서는 천천히 읽으세요.',
+    '지출 계획을 다시 살펴볼 날입니다. 오늘 쓴 돈은 내일의 자신에게 빚이 됩니다.',
+    '큰돈보다 작은 낭비가 걱정되는 날입니다. 커피 한 잔도 꼭 필요한지 물어 보세요.'
   ]
 };
 const LOVE = {
@@ -536,21 +686,51 @@ const LOVE = {
     '마음이 잘 통하는 날입니다. 미뤄 둔 연락이나 약속을 잡기에 좋습니다.',
     '매력이 은은하게 번지는 날입니다. 솔직한 표현이 예상보다 좋은 반응을 얻습니다.',
     '곁에 있는 사람의 소중함이 새삼 느껴집니다. 작은 선물이나 고마움의 말이 큰 힘이 됩니다.',
-    '새로운 인연의 문이 살짝 열립니다. 낯선 자리에서의 미소가 좋은 첫인상을 남깁니다.'
+    '새로운 인연의 문이 살짝 열립니다. 낯선 자리에서의 미소가 좋은 첫인상을 남깁니다.',
+    '인연의 빛이 따뜻하게 퍼집니다. 오늘의 만남은 오래 마음에 남을 좋은 기억이 됩니다.',
+    '마음이 포근하게 이어지는 날입니다. 고마웠던 사람에게 짧은 안부를 건네 보세요.',
+    '사랑의 별이 반짝입니다. 솔직한 고백이나 진심 어린 감사가 관계를 한 뼘 더 가깝게 합니다.',
+    '사람들의 얼굴이 유난히 다정해 보입니다. 먼저 웃어 보이면 좋은 인연이 따라옵니다.',
+    '마음의 문이 활짝 열린 날입니다. 오랫동안 미뤄 둔 연락이 기분 좋은 답으로 돌아옵니다.',
+    '곁사람과의 대화가 꽃처럼 피어납니다. 서로의 하루를 물어봐 주면 정이 더 깊어집니다.',
+    '봄볕 같은 인연운입니다. 작은 배려 하나가 상대의 하루를 밝게 만들어 줍니다.',
+    '좋은 사람에게 좋은 소식이 오갑니다. 오늘 잡은 약속은 기분 좋게 기억될 것입니다.',
+    '인연의 별이 나란히 빛납니다. 함께하는 시간이 유난히 편안하고 즐거운 날입니다.',
+    '마음이 잘 닿는 날입니다. 평소 전하지 못했던 다정한 말을 오늘 꺼내 보세요.'
   ],
   mid: [
     '관계가 잔잔하게 흐릅니다. 서로의 속도를 맞추면 편안한 하루가 됩니다.',
     '표현이 조금 서툴러도 마음은 전해집니다. 짧은 메시지 한 줄이면 충분합니다.',
     '상대의 말을 한 번 더 들어주면 오해가 풀릴 것입니다. 조급함만 내려놓으세요.',
     '특별한 사건보다 평소의 다정함이 빛을 발하는 날입니다.',
-    '인연의 흐름이 고요합니다. 혼자만의 시간도 함께의 시간만큼 소중합니다.'
+    '인연의 흐름이 고요합니다. 혼자만의 시간도 함께의 시간만큼 소중합니다.',
+    '인연운이 잔잔하게 흐릅니다. 무리한 기대보다 편안한 대화가 마음을 이어 줍니다.',
+    '작은 오해가 스칠 수 있습니다. 웃으며 넘기면 금세 본래의 사이로 돌아옵니다.',
+    '표현이 조금 늦어도 괜찮습니다. 묵묵한 다정함이 상대에게 전해지는 날입니다.',
+    '관계의 온도가 미지근한 날입니다. 짧은 안부 한 줄이 온기를 보태 줍니다.',
+    '평소처럼 곁을 지키면 충분합니다. 서두르지 않으면 마음이 편안히 통합니다.',
+    '특별한 사건은 없어도 정이 쌓이는 날입니다. 함께 먹는 한 끼가 좋은 추억이 됩니다.',
+    '상대의 표정을 한 번 더 살펴보세요. 작은 배려가 관계를 부드럽게 합니다.',
+    '인연의 속도가 완만합니다. 자기 시간도 챙기면 마음이 한결 여유로워집니다.',
+    '짧은 연락이 관계의 온도를 유지합니다. 바쁘다는 말 뒤에 마음을 한 줄 보태 보세요.',
+    '잔잔한 인연운입니다. 잘 듣는 것만으로도 좋은 관계가 이어집니다.'
   ],
   low: [
     '말 한마디가 오해가 되기 쉬운 날입니다. 감정이 상했을 때는 한 박자 쉬어 말하세요.',
     '기대와 다른 반응에 서운할 수 있습니다. 상대의 사정도 한번 생각해 보세요.',
     '마음이 조금 예민해지는 날입니다. 큰 이야기보다 가벼운 안부가 좋습니다.',
     '인연의 별이 잠시 구름을 만났습니다. 오늘은 다투기보다 기다리는 쪽이 이깁니다.',
-    '혼자만의 감정으로 넘겨짚지 마세요. 확인하기 전에는 조용히 지켜보는 편이 좋습니다.'
+    '혼자만의 감정으로 넘겨짚지 마세요. 확인하기 전에는 조용히 지켜보는 편이 좋습니다.',
+    '말이 조금 날카로워지기 쉬운 날입니다. 한 박자 늦게 대답하면 오해를 막을 수 있습니다.',
+    '서운한 마음이 고개를 들 수 있습니다. 그 마음을 바로 꺼내기보다 차분히 삭이세요.',
+    '인연의 기운이 잠시 흐립니다. 상대의 말을 있는 그대로 듣고 짐작은 접어 두세요.',
+    '사소한 일로 토라지기 쉬운 날입니다. 오늘은 다툼보다 화해의 말 한마디를 예약해 두세요.',
+    '기대가 크면 실망도 커지는 날입니다. 상대의 사정을 한 번 더 헤아려 보세요.',
+    '마음이 예민한 하루입니다. 중요한 대화는 조금 뒤로 미루고 따뜻한 말만 남기세요.',
+    '인연의 별이 구름 뒤에 있습니다. 오늘은 곁을 조용히 지켜 주는 것만으로 충분합니다.',
+    '작은 오해가 쌓일 수 있습니다. 확인되지 않은 일로 서운해하지 마세요.',
+    '감정의 온도가 오르기 쉬운 날입니다. 깊은 숨 한 번이 오늘의 관계를 지켜 줍니다.',
+    '말을 아끼는 편이 좋습니다. 오늘의 침묵이 내일의 다정함을 지켜 줄 것입니다.'
   ]
 };
 const HEALTH = {
@@ -559,21 +739,51 @@ const HEALTH = {
     '몸과 마음의 균형이 좋은 날입니다. 잘 먹고 푹 자면 내일의 컨디션도 최고입니다.',
     '회복력이 좋은 날입니다. 평소 아팠던 곳이 한결 가뿐해질 것입니다.',
     '숨이 편안하고 기운이 오릅니다. 야외에서 햇빛을 쬐면 더욱 좋습니다.',
-    '활력이 넘치는 하루입니다. 다만 무리한 일정은 적당히 나눠 두세요.'
+    '활력이 넘치는 하루입니다. 다만 무리한 일정은 적당히 나눠 두세요.',
+    '기운이 맑게 돌고 있습니다. 아침 산책 한 번이 하루 종일 상쾌함을 남깁니다.',
+    '몸의 리듬이 좋은 날입니다. 규칙적인 식사와 수분 섭취가 컨디션을 더해 줍니다.',
+    '회복의 기운이 가득합니다. 평소 컨디션이 조금 아쉬웠던 곳이 가뿐해집니다.',
+    '숨이 깊고 편안합니다. 가벼운 스트레칭으로 몸을 길게 펴 주면 더욱 좋습니다.',
+    '활력이 솟는 하루입니다. 좋아하는 운동이나 산책으로 기분까지 끌어올려 보세요.',
+    '몸과 마음이 가벼운 날입니다. 창문을 열고 맑은 공기를 들이면 더욱 개운합니다.',
+    '체력이 넉넉합니다. 오늘 시작한 건강 습관이 오래도록 이어질 수 있습니다.',
+    '기운이 충만해 웃음도 잘 나는 날입니다. 사람들과 어울리면 활기가 더해집니다.',
+    '컨디션이 최상입니다. 물을 자주 마시고 몸을 부드럽게 풀어 주면 더 최고가 됩니다.',
+    '회복력이 빛을 발합니다. 무리하지 않는 선에서 해보고 싶었던 운동을 시작해 보세요.'
   ],
   mid: [
     '컨디션이 무난합니다. 물을 자주 마시고 목과 어깨를 풀어 주면 더 개운합니다.',
     '큰 탈은 없지만 피로가 쌓이기 쉬운 날입니다. 점심 뒤 짧은 낮잠이 약이 됩니다.',
     '몸이 보내는 작은 신호에 귀 기울이세요. 무리하지 않으면 편안한 하루입니다.',
     '기운이 고르게 유지됩니다. 저녁에는 화면을 조금 멀리하고 일찍 쉬어 보세요.',
-    '가벼운 움직임이 기분을 끌어올립니다. 짧은 산책이 특히 좋습니다.'
+    '가벼운 움직임이 기분을 끌어올립니다. 짧은 산책이 특히 좋습니다.',
+    '컨디션이 고르게 유지됩니다. 물 한 잔씩 자주 마시면 몸이 한결 가뿐합니다.',
+    '피로가 조금씩 쌓일 수 있는 날입니다. 오후에 잠깐 눈을 붙이면 밤이 편안합니다.',
+    '큰 이상은 없지만 어깨가 뻐근할 수 있습니다. 자주 펴 주고 일어나 걸어 보세요.',
+    '기운이 무난합니다. 기름진 음식보다 담백한 한 끼가 몸에 잘 맞습니다.',
+    '몸이 보내는 작은 피로 신호에 귀 기울이세요. 오늘은 일찍 쉬면 좋습니다.',
+    '가볍게 움직이기 좋은 날입니다. 계단을 조금 더 오르면 기분이 상쾌해집니다.',
+    '컨디션이 중간입니다. 화면 보는 시간을 조금 줄이면 눈과 목이 편안합니다.',
+    '기운이 고르게 흐릅니다. 자기 전 따뜻한 물 한 잔이 수면을 도와줍니다.',
+    '무난한 하루입니다. 아침을 챙겨 먹으면 오후까지 기운이 오래갑니다.',
+    '몸의 밸런스가 괜찮습니다. 스트레칭 5분이 하루의 피로를 덜어 줍니다.'
   ],
   low: [
     '기운이 조금 가라앉은 날입니다. 무리한 운동보다 충분한 수면이 먼저입니다.',
     '피로가 쌓이기 쉬우니 일정 사이사이 쉬어 가세요. 따뜻한 음료가 도움이 됩니다.',
     '목이나 어깨가 뻐근할 수 있습니다. 자세를 펴고 자주 스트레칭해 주세요.',
     '소화가 예민해질 수 있는 날입니다. 자극적인 음식은 잠시 멀리하세요.',
-    '몸이 휴식을 원하고 있습니다. 오늘은 일찍 잠자리에 드는 것이 가장 좋은 처방입니다.'
+    '몸이 휴식을 원하고 있습니다. 오늘은 일찍 잠자리에 드는 것이 가장 좋은 처방입니다.',
+    '기운이 처지기 쉬운 날입니다. 오늘은 일정을 줄이고 몸을 따뜻하게 해 주세요.',
+    '피로가 몰려올 수 있습니다. 무리한 약속은 미루고 충분히 자는 것이 약입니다.',
+    '목과 어깨가 무거울 수 있습니다. 따뜻한 물로 샤워하고 일찍 누우세요.',
+    '소화가 예민해질 수 있습니다. 기름지고 매운 음식은 오늘 잠시 쉬어 가세요.',
+    '몸이 휴식을 원합니다. 밝은 방에 불을 끄고 푹 자면 회복이 빠릅니다.',
+    '기운이 낮아 집중이 어려울 수 있습니다. 짧게라도 바깥 공기를 쐬면 한결 낫습니다.',
+    '두통이나 나른함이 올 수 있습니다. 물을 자주 마시고 화면을 조금 멀리하세요.',
+    '컨디션이 흔들릴 수 있는 날입니다. 무리한 운동보다 가벼운 산책이 좋습니다.',
+    '몸이 보내는 신호가 조금 크게 느껴질 수 있습니다. 오늘은 아무 일도 하지 않는 휴식이 보약입니다.',
+    '피로가 깊어지기 쉬운 날입니다. 잠자리에 들기 전 따뜻한 물 한 잔과 충분한 수면을 챙기세요.'
   ]
 };
 const SAYINGS = [
@@ -592,52 +802,147 @@ const SAYINGS = [
   '당신이 지켜 온 것들이 오늘 당신을 지켜 줍니다.',
   '남과 비교하지 마세요. 별은 모두 다른 밤에 빛납니다.',
   '한 번의 실수는 한 번의 지혜로 남습니다. 오늘은 너그럽게 넘어가세요.',
-  '수정구는 이미 알고 있습니다. 당신이 생각보다 강하다는 것을요.'
+  '수정구는 이미 알고 있습니다. 당신이 생각보다 강하다는 것을요.',
+  '운은 거창한 곳이 아니라 오늘의 작은 습관 속에 숨어 있습니다.',
+  '지나간 일을 붙잡기보다, 오늘의 손에 남은 것을 소중히 여기세요.',
+  '당신이 건넨 말 한마디가 누군가의 하루를 밝히는 등불이 됩니다.',
+  '별은 어둠을 이기려 애쓰지 않습니다. 그저 제자리에서 빛날 뿐입니다.',
+  '오늘의 선택이 작아 보여도, 그 길은 분명 어딘가로 이어져 있습니다.',
+  '마음이 급할수록 차 한 모금의 여유를 챙기세요. 답은 그 뒤에 옵니다.',
+  '당신에게 찾아온 행운은 당신이 그동안 쌓아 온 다정함의 열매입니다.',
+  '완벽한 때는 오지 않습니다. 지금의 한 걸음이면 충분합니다.',
+  '오늘 흘린 땀은 내일 당신을 가볍게 해 줄 것입니다.',
+  '누군가의 마음을 헤아리는 당신의 눈이 이미 큰 복입니다.',
+  '길을 잃었다고 느낄 때는, 쉬어 가라는 별의 신호일지도 모릅니다.',
+  '좋은 소식은 문을 두드리기 전에 마음부터 설레게 합니다.',
+  '오늘의 당신에게는 오늘의 달이면 충분히 밝습니다.',
+  '손을 내밀면 잡아 줄 사람이 있음을 잊지 마세요.',
+  '잠시 쉬어 가는 것도 앞으로 가는 한 방법입니다.',
+  '남들이 모르는 당신의 노력을 수정구는 보고 있습니다.',
+  '미워하는 마음보다 아끼는 마음이 훨씬 멀리 갑니다.',
+  '오늘의 날씨가 흐려도 당신의 하루는 당신이 밝힐 수 있습니다.',
+  '기대하지 않은 곳에서 행운이 고개를 내미는 날입니다. 눈을 크게 뜨세요.',
+  '당신이 베푼 웃음은 반드시 따뜻한 모습으로 되돌아옵니다.',
+  '어려운 일일수록 천천히, 그러나 멈추지 말고 해 보세요.',
+  '마음의 등불은 누가 대신 꺼 줄 수 없기에, 스스로 아껴 주세요.',
+  '오늘의 한 마디가 내일의 큰 용기가 됩니다.',
+  '작은 것을 감사할 줄 아는 사람에게 큰 복이 머뭅니다.',
+  '구름은 오래 머물지 않습니다. 좋은 날은 반드시 옵니다.',
+  '오늘 당신이 가벼워지길 바라는 마음을 수정구에 담아 두었습니다.',
+  '시간이 걸리는 일일수록 마음이 차분히 자리를 잡아 갑니다.',
+  '어제보다 오늘 한 걸음만 더. 그걸로 충분합니다.',
+  '주머니 속 동전 하나도, 필요할 때는 큰 힘이 됩니다.',
+  '지금의 느린 계절은 다음 계절의 준비일 뿐입니다.',
+  '당신의 이야기는 아직 쓰이는 중입니다. 서두르지 않아도 좋아요.',
+  '별이 모든 소원을 들어주지는 않아도, 언제나 곁에서 빛나 줍니다.',
+  '때로는 한 번의 재미가 마음의 먼지까지 쓸어 줍니다.',
+  '오늘의 바람은 당신이 놓친 것을 다시 가까이 데려다줍니다.',
+  '겁이 나도 해 보는 쪽이, 나중에 웃으며 이야기할 수 있습니다.',
+  '따뜻한 한마디면 충분한 날도 있습니다. 오늘 그런 날이길 빕니다.'
 ];
 const ITEMS = [
   '따뜻한 차 한 잔', '달 모양 장식', '향이 은은한 촛불', '보랏빛 손수건',
   '오래된 시집 한 권', '손목의 은장식', '별무늬 노트', '작은 행운의 동전',
   '꿀이 든 따뜻한 물', '하늘색 머그컵', '은은한 로즈 향', '달빛이 드는 창가 자리',
   '새벽에 읽는 짧은 글', '부드러운 파자마', '가죽 책갈피', '작은 화분',
-  '동그란 탄산수', '손글씨 메모', '은방울 모양 열쇠고리', '두꺼운 담요'
+  '동그란 탄산수', '손글씨 메모', '은방울 모양 열쇠고리', '두꺼운 담요',
+  '별사탕 한 봉지', '손목에 두르는 머플러', '초록빛 리본', '오래된 동화책',
+  '은은한 라벤더 향', '작은 고양이 도자기', '목도리 핀', '별 모양 스티커',
+  '따뜻한 물주머니', '노란 우산', '작은 종이배', '매끄러운 조약돌',
+  '유리병에 담긴 별빛', '손수 짠 소매 끝동', '아침 햇살을 담은 창문', '오래된 잠금장치 열쇠',
+  '손때 묻은 만년필', '은행잎 책갈피', '꿀 한 숟갈', '작은 단추 한 알',
+  '밤하늘 색 리본', '따뜻한 찻잔', '손가락에 끼는 실반지', '작은 모래시계',
+  '흰색 손수건', '갓 구운 빵 한 조각', '달빛에 말린 꽃잎', '작은 북',
+  '동그란 손거울', '새 모양 브로치', '푸른 리본', '따뜻한 국 한 그릇',
+  '옷깃에 다는 별 핀', '손으로 접은 종이별', '작은 유리구슬', '노란 리본',
+  '오래된 음악 상자', '작은 로즈 향 비누', '구름 모양 쿠션', '첫 페이지가 빈 노트',
+  '작은 열쇠 고리', '담요 안쪽의 포켓', '유리잔의 얼음 한 조각', '오래된 엽서 한 장',
+  '부드러운 털실 뭉치', '작은 손전등', '별 모양 받침', '꿀이 든 유자차',
+  '작은 은방울', '손난로', '보리차 한 잔', '오래된 라디오의 노래'
 ];
 const COLORS = [
-  { name: '자줏빛', hex: '#8a5fc4' }, { name: '황금빛', hex: '#e2b24a' }, { name: '버건디', hex: '#8e2b3e' },
-  { name: '밤하늘빛', hex: '#31488a' }, { name: '은빛', hex: '#c4c9d6' }, { name: '청록빛', hex: '#2e8f8a' },
-  { name: '장밋빛', hex: '#d76a86' }, { name: '촛불빛', hex: '#f2c36b' }, { name: '이끼빛', hex: '#5d8a54' },
-  { name: '코랄빛', hex: '#f08a6e' }, { name: '남보라', hex: '#4b3a9c' }, { name: '복숭아빛', hex: '#f4a98a' },
-  { name: '먹빛', hex: '#3a3a48' }, { name: '연둣빛', hex: '#a9c97a' }
+  { name: '자줏빛', hex: '#8a5fc4', aura: 'violet' }, { name: '황금빛', hex: '#e2b24a', aura: 'gold' },
+  { name: '버건디', hex: '#8e2b3e', aura: 'rose' }, { name: '밤하늘빛', hex: '#31488a', aura: 'azure' },
+  { name: '은빛', hex: '#c4c9d6', aura: 'silver' }, { name: '청록빛', hex: '#2e8f8a', aura: 'teal' },
+  { name: '장밋빛', hex: '#d76a86', aura: 'rose' }, { name: '촛불빛', hex: '#f2c36b', aura: 'gold' },
+  { name: '이끼빛', hex: '#5d8a54', aura: 'emerald' }, { name: '코랄빛', hex: '#f08a6e', aura: 'ember' },
+  { name: '남보라', hex: '#4b3a9c', aura: 'violet' }, { name: '복숭아빛', hex: '#f4a98a', aura: 'ember' },
+  { name: '먹빛', hex: '#3a3a48', aura: 'silver' }, { name: '연둣빛', hex: '#a9c97a', aura: 'emerald' },
+  { name: '라벤더빛', hex: '#b9a3e8', aura: 'violet' }, { name: '밀랍빛', hex: '#e8d5a3', aura: 'gold' },
+  { name: '자수정빛', hex: '#7a4bb0', aura: 'violet' }, { name: '홍옥빛', hex: '#c94b4b', aura: 'rose' },
+  { name: '하늘빛', hex: '#7fb8e6', aura: 'azure' }, { name: '새벽빛', hex: '#9aa8d8', aura: 'azure' },
+  { name: '박하빛', hex: '#8fd9c1', aura: 'teal' }, { name: '상아빛', hex: '#efe2c4', aura: 'gold' },
+  { name: '석류빛', hex: '#d1495b', aura: 'rose' }, { name: '쪽빛', hex: '#3f5fb8', aura: 'azure' },
+  { name: '숲그늘빛', hex: '#3f6b52', aura: 'emerald' }, { name: '살구빛', hex: '#f2b48c', aura: 'ember' },
+  { name: '진주빛', hex: '#e8e0e8', aura: 'silver' }, { name: '청자빛', hex: '#6aa6a1', aura: 'teal' }
 ];
 const TIMES = [
-  '해 뜰 무렵, 오전 6~8시', '오전 9시 ~ 11시', '정오 무렵, 11시 ~ 1시', '오후 1시 ~ 3시',
-  '오후 3시 ~ 5시', '저녁 6시 ~ 8시', '밤 8시 ~ 10시', '자정 무렵, 11시 ~ 1시'
+  '해 뜰 무렵, 오전 5~7시', '오전 7시 ~ 9시, 아침이 여무는 때', '오전 9시 ~ 11시',
+  '오전 11시 ~ 오후 1시, 정오 무렵', '오후 1시 ~ 3시', '오후 3시 ~ 5시',
+  '오후 5시 ~ 7시, 해 질 녘', '저녁 7시 ~ 9시', '밤 9시 ~ 11시',
+  '밤 11시 ~ 새벽 1시, 자정 무렵', '새벽 1시 ~ 3시, 고요한 밤', '새벽 3시 ~ 5시, 잠이 얕은 무렵',
+  '점심 식사 직후의 한가한 시간', '오후 4시, 해가 기울기 시작할 때', '퇴근길이 시작되는 저녁 6시 반 무렵',
+  '잠들기 전 30분, 마음이 고요해지는 시간', '아침 첫 커피를 마시는 무렵', '달이 가장 높이 뜬 밤 9시쯤',
+  '해가 막 떠오르는 새벽 5시 무렵', '노을이 붉게 물드는 저녁 6시 무렵'
 ];
-const GLYPHS = ['star', 'moon', 'sun', 'flame'];
+const GLYPHS = ['star', 'moon', 'sun', 'flame', 'eye', 'key', 'bell', 'diamond'];
+const AURAS = {
+  gold:    { r0: '255,238,194', r1: '255,205,120', r2: '226,148,66',  hex1: '#ffcd78', hex2: '#e29442', hi: '#fff1d0' },
+  violet:  { r0: '236,220,255', r1: '194,146,255', r2: '118,72,220',  hex1: '#c292ff', hex2: '#7648dc', hi: '#f1e4ff' },
+  rose:    { r0: '255,226,236', r1: '255,152,186', r2: '198,68,112',  hex1: '#ff98ba', hex2: '#c64470', hi: '#ffe4ee' },
+  azure:   { r0: '222,236,255', r1: '146,194,255', r2: '72,104,220',  hex1: '#92c2ff', hex2: '#4868dc', hi: '#e4efff' },
+  teal:    { r0: '218,252,248', r1: '112,224,210', r2: '34,142,152',  hex1: '#70e0d2', hex2: '#228e98', hi: '#e0fbf7' },
+  emerald: { r0: '224,250,232', r1: '148,230,168', r2: '52,140,96',   hex1: '#94e6a8', hex2: '#348c60', hi: '#e4fbe9' },
+  silver:  { r0: '248,251,255', r1: '224,230,246', r2: '136,152,194', hex1: '#e0e6f6', hex2: '#8898c2', hi: '#f7faff' },
+  ember:   { r0: '255,236,222', r1: '255,168,116', r2: '212,92,72',   hex1: '#ffa874', hex2: '#d45c48', hi: '#ffeae0' }
+};
 
-function bandOf(score) { return score >= 85 ? 'high' : (score >= 72 ? 'mid' : 'low'); }
+function bandOf(score) { return score >= 83 ? 'high' : (score >= 66 ? 'mid' : 'low'); }
 
-/* 날짜 기준으로 항상 같은 운세를 만든다 (결정적 PRNG, 소비 순서 고정) */
-function makeFortune(dateKey) {
-  const rng = mulberry32(hashStr('crystal-fortune|' + dateKey));
+/* 문지를 때마다 새 시드: crypto(가능하면) + Math.random + 시각 + 회차를 섞는다 */
+let rubSeq = 0;
+function newSeed() {
+  rubSeq += 1;
+  let r = 0;
+  try {
+    const C = window.crypto || window.msCrypto;
+    if (C && C.getRandomValues) {
+      const a = new Uint32Array(4);
+      C.getRandomValues(a);
+      r = (a[0] ^ Math.imul(a[1], 2246822519) ^ Math.imul(a[2], 3266489917) ^ Math.imul(a[3], 668265263)) >>> 0;
+    }
+  } catch (e) {}
+  if (!r) r = (Math.random() * 4294967296) >>> 0;
+  const t = Date.now ? Date.now() : 0;
+  let p = 0;
+  try { p = (typeof performance !== 'undefined' && performance.now) ? performance.now() : 0; } catch (e) {}
+  const mix = r ^ (Math.random() * 4294967296 >>> 0) ^ hashStr('rub|' + t + '|' + rubSeq + '|' + Math.round(p * 1000));
+  return mix >>> 0;
+}
+
+function makeFortune(dateKey, seed) {
+  const s = (seed === undefined || seed === null) ? newSeed() : (seed >>> 0);
+  const rng = mulberry32((s ^ hashStr('crystal-fortune|' + dateKey)) >>> 0);
   const pick = (arr) => arr[Math.floor(rng() * arr.length)];
-  const score = () => 56 + Math.floor(rng() * 43); // 56..98
+  const score = () => 50 + Math.floor(rng() * 50); // 50..99
 
   const omen = pick(OMENS);
   const money = score();
   const love = score();
   const health = score();
-  const jitter = Math.floor(rng() * 7) - 3;
-  const total = clamp(Math.round((money + love + health) / 3) + jitter, 54, 99);
+  const jitter = Math.floor(rng() * 15) - 7; // -7..7
+  const total = clamp(Math.round((money + love + health) / 3) + jitter, 45, 99);
   const overall = pick(OVERALL[bandOf(total)]);
   const moneyText = pick(MONEY[bandOf(money)]);
   const loveText = pick(LOVE[bandOf(love)]);
   const healthText = pick(HEALTH[bandOf(health)]);
   const color = pick(COLORS);
-  const number = 1 + Math.floor(rng() * 9);
+  const number = 1 + Math.floor(rng() * 49); // 1..49
   const item = pick(ITEMS);
   const time = pick(TIMES);
   const saying = pick(SAYINGS);
   const glyph = pick(GLYPHS);
+  const aura = color.aura || 'gold';
 
   return {
     date: dateKey,
@@ -649,13 +954,33 @@ function makeFortune(dateKey) {
       { key: 'love', name: '인연운', score: love, text: loveText },
       { key: 'health', name: '건강운', score: health, text: healthText }
     ],
-    color: color,
+    color: { name: color.name, hex: color.hex },
     number: number,
     item: item,
     time: time,
     saying: saying,
-    glyph: glyph
+    glyph: glyph,
+    aura: aura
   };
+}
+
+function fortuneSig(f) {
+  if (!f) return '';
+  const c = (f.cats || []).map(function (x) { return x.score; }).join(',');
+  return [f.date, f.omen, f.total, c, f.overall, f.color && f.color.name, f.number, f.item, f.time, f.saying, f.glyph, f.aura].join('|');
+}
+
+function auraOf(f) {
+  if (!f) return 'gold';
+  if (f.aura && AURAS[f.aura]) return f.aura;
+  if (f.color) {
+    for (let i = 0; i < COLORS.length; i++) {
+      if (COLORS[i].hex === f.color.hex || COLORS[i].name === f.color.name) return COLORS[i].aura || 'gold';
+    }
+  }
+  const keys = ['violet', 'gold', 'rose', 'azure', 'teal', 'emerald', 'silver', 'ember'];
+  const h = hashStr(String(f.color && f.color.hex || '') + '|' + String(f.omen || ''));
+  return keys[h % keys.length];
 }
 
 /* ════════════════ 3. DOM 참조 ════════════════ */
@@ -697,7 +1022,7 @@ const btnClose = $('#btnClose');
 
 /* ════════════════ 4. 상태 ════════════════ */
 const IMG = { w: 832, h: 1248, cx: 416, cy: 660, r: 150 }; // 생성 배경에서 수정구 자리(픽셀)
-const L = { s: 1, ox: 0, oy: 0, cx: 0, cy: 0, orbD: 0, orbR: 0, orbSize: 0, need: 900 };
+const L = { s: 1, ox: 0, oy: 0, cx: 0, cy: 0, orbD: 0, orbR: 0, orbSize: 0 };
 let charge = 0;
 let chargeAnim = 0;
 let mode = 'idle';          // idle | revealing | revealed
@@ -712,8 +1037,13 @@ let hintCharging = false;
 let audioOn = true;
 let orbFlash = 0;
 let rubGlow = { lx: 0, ly: 0, a: 0 };
-const HINT_IDLE = '수정구를 문질러 보세요';
-const HINT_CHARGE = '수정구에 빛이 모이고 있어요…';
+let rubMs = 0;              // 활성 문지르기 누적 시간(ms)
+let lastMoveT = -1e9;       // 마지막으로 수정구를 문지른 시각
+let kbHold = false;
+const RUB_TOTAL = 60000;    // 60초 동안 문지르면 운세가 열린다
+const RUB_IDLE_GAP = 350;   // 마지막 움직임 후 이 시간 안이면 계속 문지르는 중
+const HINT_IDLE = '수정구를 1분 문질러 보세요';
+const HINT_CHARGE_PREFIX = '기운 모으는 중 · ';
 
 /* ════════════════ 5. 레이아웃 ════════════════ */
 function layout() {
@@ -743,7 +1073,6 @@ function layout() {
 
   L.s = s; L.ox = ox; L.oy = oy; L.cx = cx; L.cy = cy;
   L.orbD = orbD; L.orbR = IMG.r * s; L.orbSize = orbSize;
-  L.need = Math.max(760, orbD * 5.2);
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   orbCv.width = Math.max(2, Math.round(orbD * dpr));
@@ -813,7 +1142,7 @@ function updateRing(c) {
   ringDot.setAttribute('cy', (100 + 94 * Math.sin(ang)).toFixed(2));
   ringDot.style.opacity = c > 0.004 ? '1' : '0';
   for (let i = 0; i < 12; i++) {
-    const on = c * 12 >= i + 0.5;
+    const on = c * 12 >= i + 0.96; // 5초마다 별이 하나씩 점등 (60초에 열둘 다)
     if (on !== starOn[i]) { starOn[i] = on; ringStarEls[i].classList.toggle('on', on); }
   }
 }
@@ -833,13 +1162,28 @@ const SPR = {
   pale: makeSprite([[0, 'rgba(165,195,255,0.65)'], [0.4, 'rgba(120,150,250,0.22)'], [1, 'rgba(80,90,200,0)']]),
   core: makeSprite([[0, 'rgba(255,252,240,1)'], [0.25, 'rgba(255,238,205,0.55)'], [1, 'rgba(255,220,170,0)']])
 };
+const IDLE_SPR_SET = { v: SPR.violet, g: SPR.gold, p: SPR.pale, core: SPR.core };
+const AURA_SPR = {};
+function spriteSetFor(auraKey) {
+  const a = AURAS[auraKey] || AURAS.gold;
+  if (!AURA_SPR[auraKey]) {
+    AURA_SPR[auraKey] = {
+      v: makeSprite([[0, 'rgba(' + a.r1 + ',0.85)'], [0.35, 'rgba(' + a.r1 + ',0.42)'], [1, 'rgba(' + a.r2 + ',0)']]),
+      g: makeSprite([[0, 'rgba(' + a.r0 + ',0.9)'], [0.32, 'rgba(' + a.r1 + ',0.38)'], [1, 'rgba(' + a.r2 + ',0)']]),
+      p: makeSprite([[0, 'rgba(' + a.r0 + ',0.65)'], [0.4, 'rgba(' + a.r1 + ',0.24)'], [1, 'rgba(' + a.r2 + ',0)']]),
+      core: makeSprite([[0, 'rgba(255,252,240,1)'], [0.25, 'rgba(' + a.r0 + ',0.6)'], [1, 'rgba(' + a.r1 + ',0)']])
+    };
+  }
+  return AURA_SPR[auraKey];
+}
+let orbSprSet = IDLE_SPR_SET;
 const ORB_BLOBS = [
-  { img: SPR.violet, r0: 0.16, r1: 0.12, sp: 0.55, ph: 0.4, k: 1.3, size: 0.75, base: 0.34, gain: 0.20, tw: 1.1, sx: 1.15, sy: 0.82 },
-  { img: SPR.violet, r0: 0.20, r1: 0.10, sp: -0.42, ph: 2.1, k: 0.9, size: 0.62, base: 0.28, gain: 0.22, tw: 0.8, sx: 0.95, sy: 1.15 },
-  { img: SPR.pale, r0: 0.22, r1: 0.10, sp: 0.31, ph: 4.4, k: 1.7, size: 0.60, base: 0.22, gain: 0.18, tw: 1.4, sx: 1.1, sy: 0.9 },
-  { img: SPR.gold, r0: 0.18, r1: 0.14, sp: 0.63, ph: 1.2, k: 1.1, size: 0.50, base: 0.05, gain: 0.55, tw: 1.9, sx: 1.0, sy: 1.0 },
-  { img: SPR.gold, r0: 0.10, r1: 0.08, sp: -0.80, ph: 3.3, k: 2.3, size: 0.42, base: 0.04, gain: 0.60, tw: 1.5, sx: 1.0, sy: 1.0 },
-  { img: SPR.core, r0: 0.04, r1: 0.03, sp: 0.40, ph: 0.0, k: 1.0, size: 0.38, base: 0.10, gain: 0.55, tw: 2.2, sx: 1.0, sy: 1.0 }
+  { k: 'v', r0: 0.16, r1: 0.12, sp: 0.55, ph: 0.4, k2: 1.3, size: 0.75, base: 0.34, gain: 0.20, tw: 1.1, sx: 1.15, sy: 0.82 },
+  { k: 'v', r0: 0.20, r1: 0.10, sp: -0.42, ph: 2.1, k2: 0.9, size: 0.62, base: 0.28, gain: 0.22, tw: 0.8, sx: 0.95, sy: 1.15 },
+  { k: 'p', r0: 0.22, r1: 0.10, sp: 0.31, ph: 4.4, k2: 1.7, size: 0.60, base: 0.22, gain: 0.18, tw: 1.4, sx: 1.1, sy: 0.9 },
+  { k: 'g', r0: 0.18, r1: 0.14, sp: 0.63, ph: 1.2, k2: 1.1, size: 0.50, base: 0.05, gain: 0.55, tw: 1.9, sx: 1.0, sy: 1.0 },
+  { k: 'g', r0: 0.10, r1: 0.08, sp: -0.80, ph: 3.3, k2: 2.3, size: 0.42, base: 0.04, gain: 0.60, tw: 1.5, sx: 1.0, sy: 1.0 },
+  { k: 'core', r0: 0.04, r1: 0.03, sp: 0.40, ph: 0.0, k2: 1.0, size: 0.38, base: 0.10, gain: 0.55, tw: 2.2, sx: 1.0, sy: 1.0 }
 ];
 const ORB_STARS = (function () {
   const r = mulberry32(24680);
@@ -904,14 +1248,14 @@ function drawOrb(t, dt) {
   for (let i = 0; i < ORB_BLOBS.length; i++) {
     const b = ORB_BLOBS[i];
     const ang = t * b.sp * (0.55 + 0.7 * c) + b.ph;
-    const rad = R * (b.r0 + b.r1 * Math.sin(t * 0.37 * b.k + b.ph));
+    const rad = R * (b.r0 + b.r1 * Math.sin(t * 0.37 * b.k2 + b.ph));
     const x = D / 2 + Math.cos(ang) * rad;
     const y = D / 2 + Math.sin(ang * 1.13 + b.ph * 0.5) * rad * 0.92;
     const sc = R * b.size * (0.9 + 0.12 * Math.sin(t * 0.8 + b.ph));
     const a = (b.base + b.gain * c + rev * 0.10) * (0.82 + 0.18 * Math.sin(t * b.tw + b.ph));
     g.globalAlpha = clamp(a, 0, 1);
     g.save(); g.translate(x, y); g.rotate(ang * 0.7 + b.ph); g.scale(b.sx, b.sy);
-    g.drawImage(b.img, -sc, -sc, sc * 2, sc * 2);
+    g.drawImage(orbSprSet[b.k], -sc, -sc, sc * 2, sc * 2);
     g.restore();
   }
 
@@ -926,12 +1270,12 @@ function drawOrb(t, dt) {
   if (rubGlow.a > 0.01) {
     const sc = R * 0.55;
     g.globalAlpha = clamp(rubGlow.a * 0.5, 0, 1);
-    g.drawImage(SPR.core, rubGlow.lx - sc, rubGlow.ly - sc, sc * 2, sc * 2);
+    g.drawImage(orbSprSet.core, rubGlow.lx - sc, rubGlow.ly - sc, sc * 2, sc * 2);
   }
   if (orbFlash > 0.01) {
     const sc = R * 1.6;
     g.globalAlpha = clamp(orbFlash, 0, 1);
-    g.drawImage(SPR.core, D / 2 - sc, D / 2 - sc, sc * 2, sc * 2);
+    g.drawImage(orbSprSet.core, D / 2 - sc, D / 2 - sc, sc * 2, sc * 2);
   }
   g.restore();
   rubGlow.a *= Math.exp(-dt * 3.2);
@@ -939,7 +1283,7 @@ function drawOrb(t, dt) {
 }
 
 /* ── 불꽃·별가루·물결 (전체 화면 fx 캔버스) ── */
-const COLORS_FX = { gold: '255,205,120', violet: '188,140,255', white: '255,247,230' };
+const COLORS_FX = { gold: '255,205,120', violet: '188,140,255', white: '255,247,230', a1: '255,205,120', a2: '188,140,255' };
 const parts = [];
 const rings = [];
 function capParts() { if (parts.length > 520) parts.splice(0, parts.length - 520); }
@@ -957,7 +1301,7 @@ function spawnTrail(x, y, dx, dy, d) {
       vx: Math.cos(a) * sp - dx * 1.4, vy: Math.sin(a) * sp - dy * 1.4 - 20,
       life: 0.35 + Math.random() * 0.55, max: 0.9,
       size: 1.2 + Math.random() * 2.2,
-      col: Math.random() < 0.55 ? 'gold' : (Math.random() < 0.6 ? 'violet' : 'white'),
+      col: Math.random() < 0.5 ? 'a1' : (Math.random() < 0.6 ? 'a2' : 'white'),
       star: Math.random() < 0.18, drag: 0.94, grav: -18
     });
   }
@@ -973,7 +1317,7 @@ function burst(cx, cy, R) {
       vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - R * 0.6,
       life: 0.7 + Math.random() * 0.85, max: 1.55,
       size: 1.5 + Math.random() * 2.8,
-      col: ['gold', 'gold', 'violet', 'white'][Math.floor(Math.random() * 4)],
+      col: ['a1', 'a1', 'a2', 'white', 'gold'][Math.floor(Math.random() * 5)],
       star: Math.random() < 0.28, drag: 0.925, grav: -R * 0.5
     });
   }
@@ -1137,42 +1481,101 @@ btnSound.addEventListener('click', function () {
 });
 
 /* ════════════════ 9. 문지르기 상호작용 ════════════════ */
-function addCharge(dv) {
+/* 누적된 활성 문지르기 시간(rubMs)을 진행률·안내칩·소리에 반영한다 */
+function applyRubTime() {
   if (mode !== 'idle') return;
   const prev = charge;
-  charge = clamp(charge + dv, 0, 1);
-  const sPrev = Math.floor(prev * 12), sNow = Math.floor(charge * 12);
+  charge = clamp(rubMs / RUB_TOTAL, 0, 1);
+  const sPrev = Math.floor(prev * 12 + 1e-6), sNow = Math.floor(charge * 12 + 1e-6);
   if (sNow > sPrev) tick(Math.min(sNow, 12));
-  const wanting = charge > 0.04;
-  if (wanting !== hintCharging) {
-    hintCharging = wanting;
-    hintText.textContent = wanting ? HINT_CHARGE : HINT_IDLE;
+  if (rubMs > 0) {
+    hintCharging = true;
+    const sec = Math.min(60, Math.floor(rubMs / 1000));
+    const txt = HINT_CHARGE_PREFIX + sec + '초 / 60초';
+    if (hintText.textContent !== txt) hintText.textContent = txt;
   }
-  if (charge >= 1) completeRub();
+  if (rubMs >= RUB_TOTAL) completeRub();
+}
+function isRubActive(now) {
+  if (mode !== 'idle') return false;
+  const held = (rubbing && activePointer !== null) || kbHold;
+  return held && (now - lastMoveT) <= RUB_IDLE_GAP;
 }
 
 function orbLocal(clientX, clientY) {
   return { lx: clientX - (L.cx - L.orbR), ly: clientY - (L.cy - L.orbR) };
 }
 
+/* 문지를 때마다 새 랜덤 시드로 운세를 새로 뽑는다 (이전 결과와 겹치지 않게 보장) */
+function rollFortune() {
+  const prevSig = fortune ? fortuneSig(fortune) : '';
+  let f = null;
+  for (let i = 0; i < 16; i++) {
+    f = makeFortune(currentDay, newSeed());
+    if (fortuneSig(f) !== prevSig) break;
+  }
+  fortune = f;
+}
+
 function completeRub() {
   if (mode !== 'idle') return;
   rubbing = false;
+  activePointer = null;
+  kbHold = false;
+  if (kbTimer) { clearInterval(kbTimer); kbTimer = null; }
   stopHum();
   mode = 'revealing';
   charge = 1;
+  rubMs = RUB_TOTAL;
+  rollFortune();
+  const f = fortune;
+  if (f) applyAura(auraOf(f));
   orbFlash = 1;
   burst(L.cx, L.cy, L.orbR);
   flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go');
   chime();
   hint.classList.add('gone');
-  setTimeout(function () { showOmenState(); }, 470);
+  setTimeout(function () { if (fortune !== f) return; showOmenState(); }, 470);
   setTimeout(function () {
+    if (fortune !== f || mode !== 'revealing') return;
     mode = 'revealed';
     document.body.classList.add('revealed');
     saveFortune();
     openSheet();
   }, 1050);
+}
+
+/* 운세의 오라 색을 수정구·시트·별자리 링·반짝임에 입힌다 */
+const ringStopEls = [document.getElementById('ringS0'), document.getElementById('ringS1'), document.getElementById('ringS2')];
+function setRingStops(c0, c1, c2) {
+  for (let i = 0; i < 3; i++) { if (ringStopEls[i]) ringStopEls[i].setAttribute('stop-color', [c0, c1, c2][i]); }
+}
+function applyAura(auraKey) {
+  const key = AURAS[auraKey] ? auraKey : 'gold';
+  const a = AURAS[key];
+  try {
+    const rs = document.documentElement.style;
+    rs.setProperty('--a1', a.r1);
+    rs.setProperty('--a2', a.r2);
+    rs.setProperty('--a1hex', a.hex1);
+    rs.setProperty('--a2hex', a.hex2);
+    rs.setProperty('--ahi', a.hi);
+  } catch (e) {}
+  COLORS_FX.a1 = a.r1;
+  COLORS_FX.a2 = a.r2;
+  orbSprSet = spriteSetFor(key);
+  setRingStops(a.hi, a.hex1, a.hex2);
+}
+function resetAura() {
+  try {
+    const rs = document.documentElement.style;
+    const keys = ['--a1', '--a2', '--a1hex', '--a2hex', '--ahi'];
+    for (let i = 0; i < keys.length; i++) { if (rs.removeProperty) rs.removeProperty(keys[i]); }
+  } catch (e) {}
+  COLORS_FX.a1 = '255,205,120';
+  COLORS_FX.a2 = '188,140,255';
+  orbSprSet = IDLE_SPR_SET;
+  setRingStops('#ffe6a8', '#f0b65a', '#b98bff');
 }
 
 function setOmen(f) {
@@ -1184,14 +1587,13 @@ function setOmen(f) {
 function showOmenState() {
   if (!fortune) return;
   setOmen(fortune);
+  applyAura(auraOf(fortune));
   orbWrap.classList.add('revealed');
 }
 function saveFortune() {
   if (!fortune) return;
-  if (lsGet('fortune_date') !== fortune.date || !lsGet('fortune_data')) {
-    lsSet('fortune_date', fortune.date);
-    lsSet('fortune_data', JSON.stringify(fortune));
-  }
+  lsSet('fortune_date', fortune.date);
+  lsSet('fortune_data', JSON.stringify(fortune));
 }
 
 orbHit.addEventListener('pointerdown', function (e) {
@@ -1206,6 +1608,7 @@ orbHit.addEventListener('pointerdown', function (e) {
   activePointer = e.pointerId;
   try { orbHit.setPointerCapture(e.pointerId); } catch (err) {}
   lastPt.x = e.clientX; lastPt.y = e.clientY;
+  lastMoveT = -1e9; // 움직임이 있어야 시간이 쌓인다
   getAC(); startHum();
   rubGlow = { lx: orbLocal(e.clientX, e.clientY).lx, ly: orbLocal(e.clientX, e.clientY).ly, a: 1 };
   spawnRipple(e.clientX, e.clientY, 16, 40, 0.55);
@@ -1220,8 +1623,8 @@ orbHit.addEventListener('pointermove', function (e) {
   if (d <= 0) return;
   const rr = Math.hypot(e.clientX - L.cx, e.clientY - L.cy);
   if (rr <= L.orbR * 1.5) {
+    lastMoveT = performance.now();
     spawnTrail(e.clientX, e.clientY, dx, dy, d);
-    addCharge(d / L.need);
     humUpdate(clamp(d / 26, 0, 1), chargeAnim);
     const now = performance.now();
     if (now - lastPing > 120) { lastPing = now; ping(clamp(chargeAnim, 0, 1)); }
@@ -1240,10 +1643,12 @@ orbHit.addEventListener('pointerup', endRub);
 orbHit.addEventListener('pointercancel', endRub);
 orbHit.addEventListener('lostpointercapture', endRub);
 
-/* 키보드로도 문지를 수 있게 (Space / Enter 길게) */
+/* 키보드로도 문지를 수 있게 (Space / Enter 길게 · 60초 누적) */
 let kbTimer = null;
 function stopKb() {
-  if (kbTimer) { clearInterval(kbTimer); kbTimer = null; stopHum(); }
+  kbHold = false;
+  if (kbTimer) { clearInterval(kbTimer); kbTimer = null; }
+  stopHum();
 }
 orbHit.addEventListener('keydown', function (e) {
   if (e.key !== ' ' && e.key !== 'Enter') return;
@@ -1253,18 +1658,20 @@ orbHit.addEventListener('keydown', function (e) {
     resetForRerub();
     if (sheetWasOpenBeforeReset) return;
   }
-  if (mode !== 'idle' || kbTimer) return;
+  if (mode !== 'idle' || kbHold) return;
+  kbHold = true;
   getAC(); startHum();
+  lastMoveT = performance.now();
   kbTimer = setInterval(function () {
-    if (mode !== 'idle') { stopKb(); return; }
-    addCharge(0.025);
+    if (mode !== 'idle' || !kbHold) { stopKb(); return; }
+    lastMoveT = performance.now();
     const ang = Math.random() * TAU, rr2 = L.orbR * (0.2 + Math.random() * 0.55);
     const x = L.cx + Math.cos(ang) * rr2, y = L.cy + Math.sin(ang) * rr2;
     spawnTrail(x, y, Math.cos(ang) * 9, Math.sin(ang) * 9, 14);
     humUpdate(0.7, chargeAnim);
     const now = performance.now();
     if (now - lastPing > 150) { lastPing = now; ping(clamp(chargeAnim, 0, 1)); }
-  }, 34);
+  }, 60);
 });
 orbHit.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') stopKb(); });
 orbHit.addEventListener('blur', stopKb);
@@ -1326,10 +1733,16 @@ function closeSheet() {
 function resetForRerub() {
   sheetWasOpenBeforeReset = sheetOpen;
   closeSheet();
+  stopKb();
+  rubbing = false;
+  activePointer = null;
   mode = 'idle';
   charge = 0;
+  rubMs = 0;
+  lastMoveT = -1e9;
   hintCharging = false;
   hintText.textContent = HINT_IDLE;
+  resetAura();
   orbWrap.classList.remove('revealed');
   document.body.classList.remove('revealed');
   hint.classList.remove('gone');
@@ -1343,6 +1756,8 @@ btnShow.addEventListener('click', function () { openSheet(); });
 /* ════════════════ 11. 초기화 & 루프 ════════════════ */
 function enterIdle() {
   mode = 'idle'; charge = 0; chargeAnim = 0;
+  rubMs = 0; lastMoveT = -1e9; kbHold = false;
+  resetAura();
   orbWrap.classList.remove('revealed');
   document.body.classList.remove('revealed');
   hint.classList.remove('gone');
@@ -1350,7 +1765,7 @@ function enterIdle() {
   hintText.textContent = HINT_IDLE;
 }
 function enterRevealed() {
-  mode = 'revealed'; charge = 1; chargeAnim = 1;
+  mode = 'revealed'; charge = 1; chargeAnim = 1; rubMs = RUB_TOTAL;
   document.body.classList.add('revealed');
   showOmenState();
   openSheet();
@@ -1364,9 +1779,8 @@ function checkDayChange() {
   const t = todayKey();
   if (t === currentDay) return;
   currentDay = t;
-  fortune = makeFortune(t);
-  closeSheet();
-  enterIdle();
+  fortune = null;
+  resetForRerub();
   updateDateUI();
 }
 
@@ -1384,7 +1798,7 @@ function init() {
     layout();
     enterRevealed();
   } else {
-    fortune = makeFortune(currentDay);
+    fortune = null;
     layout();
     enterIdle();
   }
@@ -1410,8 +1824,14 @@ function init() {
 let lastT = performance.now();
 let T = 0;
 function frame(now) {
-  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+  const rawDt = Math.max(0, (now - lastT) / 1000);
+  const dt = Math.min(0.05, rawDt);
   lastT = now; T += dt;
+
+  if (isRubActive(now)) {
+    rubMs = Math.min(RUB_TOTAL, rubMs + Math.min(0.25, rawDt) * 1000);
+    applyRubTime();
+  }
 
   const k = charge < chargeAnim ? 4 : 9;
   chargeAnim += (charge - chargeAnim) * Math.min(1, dt * k);
