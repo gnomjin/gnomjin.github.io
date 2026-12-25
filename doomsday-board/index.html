@@ -1715,6 +1715,7 @@ function detectLang(){
   const valid = ["roster","codex","combos","tactics","war","calc","more"];
   STATE.tab = valid.includes(t0) ? t0 : "roster";
   valid.forEach(k => $("#view-" + k).classList.toggle("hidden", k !== STATE.tab));
+  renderChrome(); /* keep the highlighted tab in sync with the restored tab */
   renderCurrent();
   if (window.matchMedia){
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
