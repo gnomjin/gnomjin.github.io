@@ -1018,11 +1018,42 @@ function renderCopyBanner(){
    and nothing is requested outside; the badge stays hidden.
    The badge is revealed only after the SVG loads (no broken-image box); on error it is hidden. */
 const VIEW_BADGE_URL = "https://hits.sh/gnomjin.github.io/doomsday-board.svg?label=%F0%9F%91%80&labelColor=c9a252&color=2a2117&style=flat";
+/* Internal-visit gate (public web build only, 2026-12-29): the owner's own visits and automated
+   checks must not bump the public counter. Internal when ?internal=1 (remembered in localStorage
+   board_internal=1) or when board_internal=1 is already stored; ?internal=0 clears it.
+   Every external analytics call (the visitor badge now, GoatCounter later) goes through this gate. */
+function isInternalVisit(){
+  try {
+    const q = new URLSearchParams(location.search).get("internal");
+    if (q === "1"){ try { localStorage.setItem("board_internal", "1"); } catch(_) {} return true; }
+    if (q === "0"){ try { localStorage.removeItem("board_internal"); } catch(_) {} return false; }
+  } catch(_) {}
+  try { if (localStorage.getItem("board_internal") === "1") return true; } catch(_) {}
+  try { if (lsRaw("board_internal", "") === "1") return true; } catch(_) {}
+  return false;
+}
+/* GoatCounter loader (public web build only, 2026-12-29): site code gnomjin (signed up 2026-12-29);
+   loads the GoatCounter count.js once, and only for non-internal visits. */
+let GOATCOUNTER_SRC = "https://gnomjin.goatcounter.com/count";
+let __analyticsLoaded = false;
+function initAnalytics(){
+  if (typeof IS_MINIAPP_BUILD !== "undefined" && IS_MINIAPP_BUILD) return;
+  if (__analyticsLoaded) return;
+  if (!GOATCOUNTER_SRC) return;
+  if (isInternalVisit()) return;
+  __analyticsLoaded = true;
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://gc.zgo.at/count.js";
+  s.setAttribute("data-goatcounter", GOATCOUNTER_SRC);
+  document.head.appendChild(s);
+}
 function initViewBadge(){
   const box = $("#view-badge");
   if (!box) return;
   box.hidden = true;
   if (typeof IS_MINIAPP_BUILD !== "undefined" && IS_MINIAPP_BUILD) return;
+  if (isInternalVisit()) return;
   if (!VIEW_BADGE_URL) return;
   while (box.firstChild) box.removeChild(box.firstChild);
   const img = el("img");
@@ -3803,6 +3834,7 @@ function detectLang(){
 (function init(){
   LANG = detectLang();
   renderChrome();
+  initAnalytics();
   initViewBadge();
   let t0 = null; try { t0 = sessionStorage.getItem("activeTab"); } catch(_) {}
   const valid = ["roster","codex","combos","tactics","war","guide","calc","more"];
