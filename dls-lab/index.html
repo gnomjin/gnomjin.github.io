@@ -1351,6 +1351,31 @@ details.more[open] > summary::after{content:"▴"}
   .spd-hv{font-size:12.5px}
   .spd-hk{font-size:12px}
 }
+/* 2027-01-01 v37: 「2~5부대 이속 동기화」 보조 선택창 — 맨 윗줄 ★ 추천 보조 3명 + 구분선 + 검색/필터 전체 영웅 목록 */
+.spd-dslot{-webkit-appearance:none;appearance:none;font-family:inherit;color:inherit;text-align:left}
+.spdp{display:flex;flex-direction:column;gap:8px;min-width:0}
+.spdp-rec{display:flex;flex-direction:column;gap:5px;min-width:0}
+.spdp-rec[hidden]{display:none}
+.spdp-hd{font-size:11.5px;font-weight:900;color:var(--gold);line-height:1.25;letter-spacing:.01em}
+.spdp-rr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.spdp-tile{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:44px;padding:4px 3px 5px;border:1.5px solid var(--line);background:var(--surface2);border-radius:11px;cursor:pointer;color:var(--ink);font-family:inherit}
+.spdp-tile.on{border-color:var(--gold);background:var(--gold-soft);box-shadow:0 0 0 1px var(--gold)}
+.spdp-tile.off{opacity:.4;cursor:default}
+.spdp-tile:active{transform:scale(.97)}
+.spdp-pic{position:relative;display:block;width:46px;height:46px;border-radius:9px;overflow:hidden;background:var(--surface3);flex:0 0 auto}
+.spdp-rec .spdp-pic{width:52px;height:52px}
+.spdp-pic .spd-por{width:100%;height:100%;border-radius:0}
+.spdp-nm{display:block;width:100%;font-size:10.5px;font-weight:800;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.spdp-div{height:1px;background:var(--line2);margin:1px 0}
+.spdp-fbar{display:flex;flex-direction:column;gap:6px;min-width:0}
+.spdp-frow{display:flex;align-items:center;gap:6px;min-width:0}
+.spdp-frow .gsearch{flex:1 1 auto;min-width:0}
+.spdp-none{flex:0 0 auto}
+.spdp-chips{display:flex;flex-wrap:wrap;gap:5px}
+.spdp-list{display:flex;flex-direction:column;gap:6px;min-width:0}
+.spdp-grp{font-family:var(--mono);font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.spdp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media (min-width:760px){.spdp-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1926,7 +1951,7 @@ function openSheet(title, builder){
   builder(body);
   $("#sheet").classList.add("on"); $("#sheet-bg").classList.add("on");
 }
-function closeSheet(){ STATE.editHero = null; $("#sheet").classList.remove("on"); $("#sheet-bg").classList.remove("on"); }
+function closeSheet(){ STATE.editHero = null; SPD_PICK = null; $("#sheet").classList.remove("on"); $("#sheet-bg").classList.remove("on"); }
 $("#sheet-close").onclick = closeSheet;
 $("#sheet-bg").onclick = closeSheet;
 /* Escape closes the hero detail / edit sheet (top × and dimmed backdrop close it too) */
@@ -5355,6 +5380,167 @@ function spdHeroOpts(){
   ["trans", "legend"].forEach(gr => out[gr].sort((a, b) => ((ord[a.troop] || 9) - (ord[b.troop] || 9)) || a.name.localeCompare(b.name, "ko")));
   return out;
 }
+/* 2027-01-01 v37: 「2~5부대 이속 동기화」 보조(부리더) 선택창 — 맨 윗줄 `★ 추천 보조` 3명 고정 추천 + 구분선 + 검색/필터 전체 영웅 목록
+   - 추천은 기존 보드의 검증된 조합 엔진 cmbScore(리더, 후보, "open")를 그대로 쓴다 (가짜 점수 없음 · 동점은 total → id 순)
+   - 리더가 보병/기병/궁병이면 같은 병종만 엄격히(3명 미만이면 있는 만큼만) · 지휘관/종합 지원이면 병종 제한 없이 최고 시너지 3명
+   - 제외: 리더 자신 + 다른 활성 부대(1..n행, 지금 고르는 행 제외)에서 이미 쓰인 영웅. 3명이 안 되면 다른 부대 제외만 풀고 리더만 제외
+   - 리더가 비어 있으면 추천 줄을 숨긴다(오류 방지). I18N 키는 늘리지 않고 카드 지역 문자열 SPD_PICK_TX(5개 언어)로 둔다 */
+const SPD_PICK_TX = {
+  title: {ko: "보조 선택 · {n}부대", en: "Pick deputy · Squad {n}", ru: "Выбор заместителя · Отряд {n}", zh: "选择副将 · {n}部队", ja: "副将を選択 · {n}部隊"},
+  rec: {ko: "★ 추천 보조", en: "★ Top Picks", ru: "★ Топ-3", zh: "★ 推荐副将", ja: "★ おすすめ副将"},
+  none: {ko: "없음", en: "None", ru: "Нет", zh: "无", ja: "なし"},
+  noneAria: {ko: "보조 비우기", en: "Clear deputy", ru: "Очистить заместителя", zh: "清除副将", ja: "副将を外す"}
+};
+function spdAllHeroes(){ const o = spdHeroOpts(); return o.trans.concat(o.legend); }
+function spdDepTop(cfg, i){
+  const row = cfg && cfg.rows ? cfg.rows[i] : null;
+  const L = row && row.l ? getHero(row.l) : null;
+  if (!L) return [];
+  const n = Math.min(5, Math.max(2, cfg.n | 0));
+  const used = {};
+  for (let j = 0; j < n; j++){
+    if (j === i) continue;
+    const r = cfg.rows[j] || {};
+    if (r.l) used[r.l] = true;
+    if (r.d) used[r.d] = true;
+  }
+  const lock = (L.troop === "infantry" || L.troop === "rider" || L.troop === "ranged") ? L.troop : "";
+  const all = spdAllHeroes();
+  const pickTop = skipUsed => {
+    const list = [];
+    all.forEach(h => {
+      if (h.id === L.id) return;
+      if (skipUsed && used[h.id]) return;
+      if (lock && h.troop !== lock) return;
+      const sc = cmbScore(L, h, "open");
+      if (!sc) return;
+      list.push({h: h, raw: sc.raw, total: sc.total});
+    });
+    list.sort((a, b) => (b.raw - a.raw) || (b.total - a.total) || (a.h.id < b.h.id ? -1 : (a.h.id > b.h.id ? 1 : 0)));
+    return list.slice(0, 3).map(x => x.h);
+  };
+  const top = pickTop(true);
+  return top.length < 3 ? pickTop(false) : top;
+}
+let SPD_PICK = null;
+function spdPorFill(por, id, h){
+  const img = el("img", "spd-img"); img.alt = ""; img.draggable = false;
+  const ph = el("span", "spd-ph");
+  const uri = id ? PORTRAIT(id) : "";
+  if (uri){ img.src = uri; ph.style.display = "none"; }
+  else { img.style.display = "none"; ph.textContent = id ? hdisp(h).slice(0, 1) : "＋"; ph.className = "spd-ph ph-" + (h ? h.troop : "cmd"); }
+  por.appendChild(img); por.appendChild(ph);
+  return por;
+}
+function spdPickTile(h, i){
+  const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
+  const row = cfg.rows[i] || {};
+  const isLead = row.l === h.id;
+  const b = el("button", "spdp-tile" + (row.d === h.id ? " on" : "") + (isLead ? " off" : ""));
+  b.type = "button";
+  b.setAttribute("data-id", h.id);
+  b.setAttribute("aria-label", hdisp(h) + " · " + t(TROOPS[h.troop] || ""));
+  if (row.d === h.id) b.setAttribute("aria-pressed", "true");
+  if (isLead){ b.disabled = true; b.setAttribute("aria-disabled", "true"); }
+  const pic = el("span", "spdp-pic");
+  pic.appendChild(spdPorFill(el("span", "spd-por"), h.id, h));
+  b.appendChild(pic);
+  b.appendChild(el("span", "spdp-nm", hdisp(h)));
+  if (!isLead) b.onclick = () => spdPickChoose(i, h.id);
+  return b;
+}
+function spdPickMatch(h, q, f){
+  if (f !== "all" && h.troop !== f) return false;
+  if (!q) return true;
+  const hay = [h.name, h.en || "", h.zh || "", h.ja || "", (typeof HERO_RU !== "undefined" && HERO_RU[h.id]) || "", pick(h.role)].join(" ").toLowerCase();
+  return hay.indexOf(q) >= 0;
+}
+function spdPickList(){
+  const P = SPD_PICK; if (!P) return;
+  const host = $("#spd-pick-list"); if (!host) return;
+  const q = (P.q || "").trim().toLowerCase();
+  host.innerHTML = "";
+  const o = spdHeroOpts();
+  let shown = 0;
+  [["trans", o.trans], ["legend", o.legend]].forEach(pair => {
+    const gr = pair[0];
+    const rows = pair[1].filter(h => spdPickMatch(h, q, P.f));
+    if (!rows.length) return;
+    const g = el("div", "spdp-grp"); g.textContent = t(gr === "trans" ? "gradeTrans" : "gradeLegend") + " " + rows.length;
+    host.appendChild(g);
+    const grid = el("div", "spdp-grid");
+    rows.forEach(h => { grid.appendChild(spdPickTile(h, P.i)); shown++; });
+    host.appendChild(grid);
+  });
+  if (!shown) host.appendChild(el("div", "muted empty-note", t("gridNoResult")));
+}
+function spdPickClose(){ SPD_PICK = null; closeSheet(); }
+function spdPickChoose(i, id){
+  const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
+  const row = cfg.rows[i]; if (!row || !id) return;
+  if (row.l === id) return; /* 리더는 보조로 고를 수 없다 */
+  row.d = id;
+  spdCommit(cfg); spdUpdate();
+  spdPickClose();
+}
+function spdPickClear(i){
+  const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
+  const row = cfg.rows[i]; if (!row) return;
+  row.d = "";
+  spdCommit(cfg); spdUpdate();
+  spdPickClose();
+}
+function spdPickRender(){
+  const P = SPD_PICK; if (!P) return;
+  const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
+  const body = $("#sheet-body"); if (!body) return;
+  body.innerHTML = "";
+  const box = el("div", "spdp"); box.id = "spd-pick"; box.setAttribute("data-row", String(P.i));
+  /* 맨 윗줄: ★ 추천 보조 3명 (리더가 비어 있으면 숨김) */
+  const recs = spdDepTop(cfg, P.i);
+  const rec = el("div", "spdp-rec"); rec.id = "spd-pick-rec";
+  if (recs.length){
+    const hd = el("div", "spdp-hd"); hd.id = "spd-pick-rec-h"; hd.textContent = pick(SPD_PICK_TX.rec); rec.appendChild(hd);
+    const rr = el("div", "spdp-rr"); rr.id = "spd-pick-rec-row";
+    recs.forEach(x => rr.appendChild(spdPickTile(x, P.i)));
+    rec.appendChild(rr);
+  } else rec.hidden = true;
+  box.appendChild(rec);
+  if (recs.length){ const dv = el("div", "spdp-div"); dv.id = "spd-pick-div"; box.appendChild(dv); }
+  /* 구분선 아래: 기존 전체 영웅 목록 (검색 + 병종 필터) */
+  const fb = el("div", "spdp-fbar"); fb.id = "spd-pick-fbar";
+  const fr = el("div", "spdp-frow");
+  const search = el("input", "gsearch"); search.id = "spd-pick-q"; search.type = "text";
+  search.placeholder = t("searchPh"); search.value = P.q || "";
+  search.setAttribute("aria-label", t("searchPh"));
+  search.oninput = () => { P.q = search.value; spdPickList(); };
+  fr.appendChild(search);
+  const nb = el("button", "chip sm spdp-none", "— " + pick(SPD_PICK_TX.none)); nb.type = "button"; nb.id = "spd-pick-none";
+  nb.setAttribute("aria-label", pick(SPD_PICK_TX.noneAria));
+  nb.onclick = () => spdPickClear(P.i);
+  fr.appendChild(nb);
+  fb.appendChild(fr);
+  const chips = el("div", "chiprow sbar-chips spdp-chips"); chips.id = "spd-pick-chips";
+  [["all", "fAll"], ["infantry", "troopInfantry"], ["rider", "troopRider"], ["ranged", "troopRanged"], ["cmd", "troopCmd"], ["sup", "troopSup"]].forEach(pair => {
+    const k = pair[0];
+    const c = el("button", "chip sm spdp-chip" + (P.f === k ? " on" : ""), t(pair[1])); c.type = "button";
+    c.setAttribute("data-f", k); c.setAttribute("aria-pressed", P.f === k ? "true" : "false");
+    c.onclick = () => { P.f = k; spdPickRender(); };
+    chips.appendChild(c);
+  });
+  fb.appendChild(chips);
+  box.appendChild(fb);
+  const list = el("div", "spdp-list"); list.id = "spd-pick-list";
+  box.appendChild(list);
+  body.appendChild(box);
+  spdPickList();
+}
+function spdOpenDeputyPicker(i){
+  const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
+  if (!cfg.rows[i]) return;
+  SPD_PICK = {i: i, q: "", f: "all"};
+  openSheet(pick(SPD_PICK_TX.title).split("{n}").join(String(i + 1)), () => { spdPickRender(); });
+}
 function spdBadgeTxt(r){
   if (r.isBase) return pick(SPD_TX.base);
   return pick(SPD_TX.need).split("{p}").join(spdFmt(r.needPct));
@@ -5409,9 +5595,11 @@ function spdUpdate(){
       }
       S.nm.textContent = id ? hdisp(h) : "—";
       S.nm.classList.toggle("none", !id);
-      S.sel.value = id;
-      const os = S.sel.querySelectorAll("option");
-      for (let k = 0; k < os.length; k++){ const o = os[k]; o.disabled = !!(o.value && other && o.value === other); }
+      if (S.sel){ /* v37: 선택창(시트)을 여는 보조 슬롯 버튼은 select가 없다 */
+        S.sel.value = id;
+        const os = S.sel.querySelectorAll("option");
+        for (let k = 0; k < os.length; k++){ const o = os[k]; o.disabled = !!(o.value && other && o.value === other); }
+      }
     });
     R.badge.className = "spd-badge " + r.st;
     R.badge.innerHTML = '<i class="spd-dot"></i><b class="spd-btx">' + esc(spdBadgeTxt(r)) + '</b>';
@@ -5495,21 +5683,32 @@ function renderSpeedCard(parent){
     row.appendChild(top);
     const mid = el("div", "spd-mid"); const slots = {};
     ["l", "d"].forEach(role => {
-      const lab = el("label", "spd-slot");
-      lab.setAttribute("data-role", role);
       const por = el("span", "spd-por");
       const img = el("img", "spd-img"); img.alt = ""; img.draggable = false;
       const ph = el("span", "spd-ph");
       por.appendChild(img); por.appendChild(ph);
       const nm = el("span", "spd-nm");
+      if (role === "d"){
+        /* v37: 보조(부리더) 슬롯은 선택창(시트)을 여는 버튼 — 맨 윗줄 ★ 추천 보조 3명 + 구분선 + 검색/필터 전체 목록 */
+        const db = el("button", "spd-slot spd-dslot");
+        db.type = "button"; db.setAttribute("data-role", "d"); db.id = "spd-dep-" + i;
+        db.setAttribute("aria-haspopup", "dialog");
+        db.setAttribute("aria-label", t("deputyTag") + " " + pick(SPD_TX.squad).replace("{n}", String(i + 1)));
+        db.appendChild(por); db.appendChild(nm);
+        db.onclick = () => spdOpenDeputyPicker(i);
+        mid.appendChild(db);
+        slots[role] = {lab: db, por: por, img: img, ph: ph, nm: nm, sel: null, porId: undefined};
+        return;
+      }
+      const lab = el("label", "spd-slot");
+      lab.setAttribute("data-role", role);
       const sel = el("select", "spd-sel");
-      sel.setAttribute("aria-label", t(role === "l" ? "leaderTag" : "deputyTag") + " " + pick(SPD_TX.squad).replace("{n}", String(i + 1)));
+      sel.setAttribute("aria-label", t("leaderTag") + " " + pick(SPD_TX.squad).replace("{n}", String(i + 1)));
       spdFillOpts(sel, opts);
       sel.onchange = () => {
         const v = sel.value || "";
-        const o = role === "l" ? "d" : "l";
-        if (v && cfg.rows[i][o] === v) cfg.rows[i][o] = "";  /* 같은 영웅 리더·보조 중복 방지 */
-        cfg.rows[i][role] = v;
+        if (v && cfg.rows[i].d === v) cfg.rows[i].d = "";  /* 같은 영웅 리더·보조 중복 방지 */
+        cfg.rows[i].l = v;
         spdCommit(cfg); spdUpdate();
       };
       lab.appendChild(por); lab.appendChild(nm); lab.appendChild(sel);
