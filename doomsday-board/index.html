@@ -23,6 +23,8 @@
   --line:#2e3340; --line2:#3a404f;
   --ink:#f3f1ec; --ink2:#c7cad3; --muted:#9aa0ae;
   --gold:#e6b25e; --gold2:#b8853a; --gold-soft:rgba(230,178,94,.14);
+  /* 2027-01-01 v26: 등급 배지 색 — 초월=선명한 붉은색(크림슨), 전설=선명한 노란색(골드/앰버 옐로) */
+  --gtrans-bg:#c62828; --gtrans-ink:#fff6f4; --glegend-bg:#ffd23f; --glegend-ink:#1f1700;
   --lava:#d7583a; --lava-soft:rgba(215,88,58,.16);
   --ash:#8b93a6;
   --ok:#4ec89a; --ok-soft:rgba(78,200,154,.14);
@@ -42,6 +44,7 @@
     --line:#ded7c8; --line2:#cfc7b5;
     --ink:#1c1d21; --ink2:#43464f; --muted:#5f626b;
     --gold:#96681a; --gold2:#7d570f; --gold-soft:rgba(169,118,28,.12);
+    --gtrans-bg:#c62828; --gtrans-ink:#fff6f4; --glegend-bg:#f5c518; --glegend-ink:#231a00;
     --lava:#b8452b; --lava-soft:rgba(184,69,43,.1);
     --ash:#6b7280;
     --ok:#1b7a57; --ok-soft:rgba(31,138,98,.1);
@@ -238,6 +241,9 @@ input[type=color]{padding:2px;height:34px}
 .b-sup{background:rgba(200,143,208,.17);color:var(--sup)}
 .b-s{background:var(--bad-soft);color:var(--bad);font-family:var(--mono)}
 .b-a{background:rgba(160,111,208,.17);color:var(--r5);font-family:var(--mono)}
+/* 2027-01-01 v26: 영웅 도감 등급 색 — 초월=붉은색 · 전설=노란색 (섹션 헤더 배지) */
+.b-gtrans{background:var(--gtrans-bg);color:var(--gtrans-ink);font-family:var(--mono)}
+.b-glegend{background:var(--glegend-bg);color:var(--glegend-ink);font-family:var(--mono)}
 .b-ok{background:var(--ok-soft);color:var(--ok)}
 .b-warn{background:var(--warn-soft);color:var(--warn)}
 .b-ghost{background:var(--surface3);color:var(--ink2)}
@@ -1033,8 +1039,12 @@ body.rpg-modal-on{overflow:hidden}
 .ht-cls.cls-sup{background:rgba(34,66,102,.82);border-color:rgba(120,170,230,.55)}
 .badge.b-cls{display:inline-flex;align-items:center;gap:3px}
 .badge .b-cls-i{width:13px;height:13px;display:block;image-rendering:pixelated}
-.rpg-badges .b-gr-trans{background:var(--gold-soft);color:var(--gold)}
-.rpg-badges .b-gr-legend{background:rgba(160,111,208,.17);color:var(--r5)}
+/* 2027-01-01 v26: 등급 배지 색 통일 — 초월=붉은색 · 전설=노란색 (스포트라이트·보유 설정/편집 팝업 모두) */
+.badge.b-grade.b-gr-trans{background:var(--gtrans-bg);color:var(--gtrans-ink)}
+.badge.b-grade.b-gr-legend{background:var(--glegend-bg);color:var(--glegend-ink)}
+/* 2027-01-01 v26: 등급 필터 칩 활성 색 — 초월=붉은색 · 전설=노란색 */
+.rpg-gchips .chip.on[data-grade="trans"]{background:var(--gtrans-bg);color:var(--gtrans-ink);border-color:var(--gtrans-bg)}
+.rpg-gchips .chip.on[data-grade="legend"]{background:var(--glegend-bg);color:var(--glegend-ink);border-color:var(--glegend-bg)}
 .rpg-face{position:relative;border-radius:9px;border:1px solid var(--line);background:var(--surface);box-shadow:none;overflow:hidden;padding:0}
 .rpg-face .rpg-fp{width:100%;aspect-ratio:1/1}
 .rpg-face .htile-img{object-position:center top;image-rendering:pixelated;transform:scale(1.667);transform-origin:50% 0}
@@ -2005,9 +2015,10 @@ function skillsInto(container, h){
    CODEX
    ========================================================= */
 const GRADES = [["trans","gradeTrans"],["legend","gradeLegend"],["elite","gradeElite"],["good","gradeGood"],["common","gradeCommon"]];
-/* 2027-01-01 초슬림 다이어트: 도감에는 초월·전설·정예만 — 등급 필터 버튼과 그리드 모두 우수(good)·보통(common) 제외.
-   GRADES(라벨 조회용)는 그대로 두고, 도감 표시 전용 목록을 따로 둔다. (저장값·조합 계산 로직 무관) */
-const CODEX_GRADES = ["trans", "legend", "elite"];
+/* 2027-01-01 초슬림 다이어트(v25): 도감에서 우수(good)·보통(common) 제외.
+   2027-01-01 2차(v26): 정예(elite)도 영웅 도감 목록·등급 필터 칩에서 제외 — 현실적으로 초월·전설만 사용 → 도감 표시 = 초월 15 · 전설 52 = 67명.
+   GRADES(라벨 조회용)·CODEX 원본 89행·조합 로직·저장값 59개는 그대로 두고, 도감 표시/필터 계층에서만 제외한다. */
+const CODEX_GRADES = ["trans", "legend"];
 const CODEX_ALIAS = {"펠릭스": "필릭스", "아두트": "아말라"};
 /* 2026-12-31: single source of truth for a hero's grade = the CODEX row (CODEX[i][2]).
    Used by both the codex sheet and the roster edit sheet so every popup shows the same grade. */
@@ -2436,10 +2447,10 @@ function renderCodex(){
 
     const gc = el("div", "chiprow rpg-gchips");
     const gchips = [];
-    /* 2027-01-01: 등급 필터 = 등급 전체 · 초월 · 전설 · 정예 (우수·보통 버튼 제거) */
+    /* 2027-01-01(v26): 등급 필터 = 등급 전체 · 초월 · 전설 (우수·보통·정예 제외). 활성 칩은 초월=붉은색 · 전설=노란색(data-grade 로 색 지정) */
     [["all","gradeAll"]].concat(GRADES.filter(([k]) => CODEX_GRADES.indexOf(k) >= 0)).forEach(([k, l]) => {
       const c = el("button", "chip sm" + (STATE.codexGrade === k ? " on" : ""), t(l));
-      c.type = "button";
+      c.type = "button"; c.setAttribute("data-grade", k);
       c.onclick = () => { STATE.codexGrade = k; gchips.forEach(([kk, cc]) => cc.classList.toggle("on", kk === k)); renderCodexList(); };
       gchips.push([k, c]); gc.appendChild(c);
     });
@@ -2499,7 +2510,8 @@ function renderCodexList(){
   GRADES.forEach(([g]) => { const r = rows.filter(x => x[2] === g); if (r.length) groups.push([g, r]); });
   groups.forEach(([g, rs]) => {
     const hd = el("div", "grouphd");
-    hd.innerHTML = '<span class="badge ' + (g === "trans" ? "b-s" : g === "legend" ? "b-a" : "b-ghost") + '">' + esc(t(GRADES.find(x => x[0] === g)[1])) + '</span><span class="tiny">' + rs.length + '</span>';
+    /* 2027-01-01(v26): 등급 색 = 초월 붉은색(b-gtrans) · 전설 노란색(b-glegend) — 보라색(b-a) 제거 */
+    hd.innerHTML = '<span class="badge ' + (g === "trans" ? "b-gtrans" : g === "legend" ? "b-glegend" : "b-ghost") + '">' + esc(t(GRADES.find(x => x[0] === g)[1])) + '</span><span class="tiny">' + rs.length + '</span>';
     list.appendChild(hd);
     const grid = el("div", "hgrid rpg-fgrid");
     rs.forEach(([n, tp, gr, doom]) => grid.appendChild(codexFace(n, tp, gr, doom)));
