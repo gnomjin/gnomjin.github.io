@@ -500,6 +500,7 @@ input.gsearch{flex:1 1 auto;width:100%;min-height:30px;font-size:13px;padding:4p
 .sheet-bg.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--surface);border-top:1px solid var(--line2);border-radius:18px 18px 0 0;padding:0 14px calc(20px + env(safe-area-inset-bottom));transform:translateY(102%);transition:transform .22s ease;box-shadow:0 -8px 30px rgba(0,0,0,.4)}
 .sheet.on{transform:translateY(0)}
+.sheet[hidden]{display:none}
 .sheet-top{position:sticky;top:0;z-index:2;background:var(--surface);padding:9px 0 8px;border-bottom:1px solid var(--line);margin-bottom:10px}
 .sheet-grab{width:38px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 8px}
 .sheet-hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -1260,9 +1261,10 @@ details.more[open] > summary::after{content:"▴"}
 @media (prefers-color-scheme: light){.spd-nc.on{color:#fff8ec}}
 .spd-nc:active{transform:translateY(1px)}
 .spd-nc:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-.spd-sub{flex:1 1 100%;min-width:0;font-size:10px;font-weight:700;line-height:1.3;color:var(--muted);letter-spacing:-.01em}
+/* v38: T6 안내 1줄 고정 — 360~390px 5개 언어 모두 말줄임 없이 한 줄(높이 ~14px) */
+.spd-sub{flex:1 1 100%;min-width:0;font-size:clamp(9.2px, 2.55vw, 10.5px);font-weight:700;line-height:1.45;color:var(--muted);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spd-subb{font-family:var(--mono);font-weight:800;color:var(--gold);white-space:nowrap}
-.spd-subn{white-space:normal}
+.spd-subn{white-space:nowrap}
 .spd-rows{display:flex;flex-direction:column;gap:5px}
 .spd-row{position:relative;display:flex;flex-direction:column;gap:3px;padding:3px 6px 4px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);min-width:0;transition:opacity .2s ease}
 .spd-row.off{display:none}
@@ -1298,7 +1300,6 @@ details.more[open] > summary::after{content:"▴"}
 .spd-ph.ph-sup{color:var(--sup)}
 .spd-nm{flex:1 1 auto;min-width:0;font-size:11.5px;font-weight:800;color:var(--ink);line-height:1.12;white-space:normal;overflow-wrap:anywhere}
 .spd-nm.none{color:var(--muted);font-weight:700}
-.spd-sel{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;font-size:16px;min-height:0}
 .spd-bot{display:flex;align-items:center;gap:5px;min-width:0}
 .spd-bar{position:relative;flex:1 1 auto;min-width:0;height:15px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
 .spd-fill{display:flex;align-items:center;justify-content:flex-start;height:100%;min-width:4px;border-radius:999px;transition:width .42s cubic-bezier(.22,.8,.24,1),background .22s ease;background:var(--muted)}
@@ -1333,7 +1334,7 @@ details.more[open] > summary::after{content:"▴"}
   .spd-tt .wev-ic{width:17px;height:17px}
   .spd-title{font-size:16.5px}
   .spd-nc{min-width:34px;min-height:30px;font-size:13px}
-  .spd-sub{font-size:11px}
+  .spd-sub{font-size:11px;letter-spacing:-.02em}
   .spd-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .spd-row{padding:5px 9px 6px;gap:4px}
   .spd-sq{font-size:11px}
@@ -1352,7 +1353,7 @@ details.more[open] > summary::after{content:"▴"}
   .spd-hk{font-size:12px}
 }
 /* 2027-01-01 v37: 「2~5부대 이속 동기화」 보조 선택창 — 맨 윗줄 ★ 추천 보조 3명 + 구분선 + 검색/필터 전체 영웅 목록 */
-.spd-dslot{-webkit-appearance:none;appearance:none;font-family:inherit;color:inherit;text-align:left}
+.spd-dslot,.spd-lslot{-webkit-appearance:none;appearance:none;font-family:inherit;color:inherit;text-align:left}
 .spdp{display:flex;flex-direction:column;gap:8px;min-width:0}
 .spdp-rec{display:flex;flex-direction:column;gap:5px;min-width:0}
 .spdp-rec[hidden]{display:none}
@@ -1443,7 +1444,7 @@ details.more[open] > summary::after{content:"▴"}
 </div>
 
 <div class="sheet-bg" id="sheet-bg"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
   <div class="sheet-top">
     <div class="sheet-grab"></div>
     <div class="sheet-hd">
@@ -1949,9 +1950,18 @@ function openSheet(title, builder){
   $("#sheet-title").textContent = title;
   const body = $("#sheet-body"); body.innerHTML = "";
   builder(body);
-  $("#sheet").classList.add("on"); $("#sheet-bg").classList.add("on");
+  const sh = $("#sheet"), bg = $("#sheet-bg");
+  if (sh.hidden){ sh.hidden = false; if (sh.getBoundingClientRect) sh.getBoundingClientRect(); } /* v38: 닫힘=hidden 였으므로 다시 표시(들어오는 슬라이드 전환 유지) */
+  sh.classList.add("on"); bg.classList.add("on");
 }
-function closeSheet(){ STATE.editHero = null; SPD_PICK = null; $("#sheet").classList.remove("on"); $("#sheet-bg").classList.remove("on"); }
+function closeSheet(){
+  /* v38: 닫히는 순간 시트를 hidden 처리하고 내용을 비운다 — 0.22s 슬라이드 동안 잔여 오버레이가 다음 슬롯 탭을 가로채지 않게 */
+  STATE.editHero = null; SPD_PICK = null;
+  const sh = $("#sheet"), bg = $("#sheet-bg"), body = $("#sheet-body");
+  if (sh){ sh.classList.remove("on"); sh.hidden = true; }
+  if (bg) bg.classList.remove("on");
+  if (body) body.innerHTML = "";
+}
 $("#sheet-close").onclick = closeSheet;
 $("#sheet-bg").onclick = closeSheet;
 /* Escape closes the hero detail / edit sheet (top × and dimmed backdrop close it too) */
@@ -5209,8 +5219,9 @@ const SPD_TX = {
   squad: {ko: "{n}부대", en: "Squad {n}", ru: "Отряд {n}", zh: "{n}部队", ja: "{n}部隊"},
   base: {ko: "기준", en: "Ref", ru: "Эталон", zh: "基准", ja: "基準"},
   need: {ko: "+{p}% 필요", en: "+{p}% need", ru: "+{p}% нужно", zh: "需 +{p}%", ja: "あと+{p}%"},
-  subBase: {ko: "T6 병사 기준 행군속도(기{r} · 보{i} · 궁{a})", en: "T6 base march speed (Cav{r} · Inf{i} · Arc{a})", ru: "Базовая скорость T6 (Кав.{r} · Пех.{i} · Стр.{a})", zh: "T6 士兵基础行军速度（骑{r} · 步{i} · 弓{a}）", ja: "T6 兵士基準 行軍速度（騎{r} · 歩{i} · 弓{a}）"},
-  subNote: {ko: " · 공통 버프 상쇄 · 조건부 제외", en: " · Shared buffs cancel · Conditional off", ru: " · Общие баффы сокращ. · Условные исключ.", zh: "· 通用增益抵消 · 条件触发不计", ja: "· 共通バフ相殺 · 条件付き除外"},
+  /* v38: T6 안내 1줄 고정 — 360px 화면에서도 5개 언어 모두 말줄임 없이 한 줄(구분자 공백 제거 + EN/RU 압축) */
+  subBase: {ko: "T6 병사 기준 행군속도(기{r}·보{i}·궁{a})", en: "T6 base speed (Cav{r}·Inf{i}·Arc{a})", ru: "База T6 (Кав{r}·Пех{i}·Стр{a})", zh: "T6 士兵基础行军速度（骑{r}·步{i}·弓{a}）", ja: "T6 兵士基準 行軍速度（騎{r}·歩{i}·弓{a}）"},
+  subNote: {ko: "·공통 상쇄·조건부 제외", en: "·shared buffs cancel·conditional off", ru: "·общие баффы сокращ.·условные искл.", zh: "·通用增益抵消·条件触发不计", ja: "·共通バフ相殺·条件付き除外"},
   wep: {ko: "무기", en: "Weapon", ru: "Оружие", zh: "武器", ja: "武器"},
   dup: {ko: "같은 영웅 중복", en: "Same hero twice", ru: "Один герой дважды", zh: "同一英雄重复", ja: "同じ英雄が重複"},
   cond: {ko: "조건부", en: "Conditional", ru: "Условно", zh: "条件", ja: "条件付き"},
@@ -5387,9 +5398,11 @@ function spdHeroOpts(){
    - 리더가 비어 있으면 추천 줄을 숨긴다(오류 방지). I18N 키는 늘리지 않고 카드 지역 문자열 SPD_PICK_TX(5개 언어)로 둔다 */
 const SPD_PICK_TX = {
   title: {ko: "보조 선택 · {n}부대", en: "Pick deputy · Squad {n}", ru: "Выбор заместителя · Отряд {n}", zh: "选择副将 · {n}部队", ja: "副将を選択 · {n}部隊"},
+  titleL: {ko: "리더 선택 · {n}부대", en: "Pick leader · Squad {n}", ru: "Выбор лидера · Отряд {n}", zh: "选择队长 · {n}部队", ja: "リーダーを選択 · {n}部隊"},
   rec: {ko: "★ 추천 보조", en: "★ Top Picks", ru: "★ Топ-3", zh: "★ 推荐副将", ja: "★ おすすめ副将"},
   none: {ko: "없음", en: "None", ru: "Нет", zh: "无", ja: "なし"},
-  noneAria: {ko: "보조 비우기", en: "Clear deputy", ru: "Очистить заместителя", zh: "清除副将", ja: "副将を外す"}
+  noneAria: {ko: "보조 비우기", en: "Clear deputy", ru: "Очистить заместителя", zh: "清除副将", ja: "副将を外す"},
+  noneAriaL: {ko: "리더 비우기", en: "Clear leader", ru: "Очистить лидера", zh: "清除队长", ja: "リーダーを外す"}
 };
 function spdAllHeroes(){ const o = spdHeroOpts(); return o.trans.concat(o.legend); }
 function spdDepTop(cfg, i){
@@ -5432,21 +5445,27 @@ function spdPorFill(por, id, h){
   por.appendChild(img); por.appendChild(ph);
   return por;
 }
+function spdPickMode(){ return (SPD_PICK && SPD_PICK.m === "l") ? "l" : "d"; }
 function spdPickTile(h, i){
   const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
   const row = cfg.rows[i] || {};
-  const isLead = row.l === h.id;
-  const b = el("button", "spdp-tile" + (row.d === h.id ? " on" : "") + (isLead ? " off" : ""));
+  const mode = spdPickMode();
+  /* v38: 리더 모드 = 현재 리더가 .on · 같은 부대 보조는 선택 불가(.off) / 보조 모드 = 현재 보조가 .on · 리더는 선택 불가(.off) */
+  const cur = mode === "l" ? row.l : row.d;
+  const other = mode === "l" ? row.d : row.l;
+  const isOn = cur === h.id;
+  const isBlocked = other === h.id;
+  const b = el("button", "spdp-tile" + (isOn ? " on" : "") + (isBlocked ? " off" : ""));
   b.type = "button";
   b.setAttribute("data-id", h.id);
   b.setAttribute("aria-label", hdisp(h) + " · " + t(TROOPS[h.troop] || ""));
-  if (row.d === h.id) b.setAttribute("aria-pressed", "true");
-  if (isLead){ b.disabled = true; b.setAttribute("aria-disabled", "true"); }
+  if (isOn) b.setAttribute("aria-pressed", "true");
+  if (isBlocked){ b.disabled = true; b.setAttribute("aria-disabled", "true"); }
   const pic = el("span", "spdp-pic");
   pic.appendChild(spdPorFill(el("span", "spd-por"), h.id, h));
   b.appendChild(pic);
   b.appendChild(el("span", "spdp-nm", hdisp(h)));
-  if (!isLead) b.onclick = () => spdPickChoose(i, h.id);
+  if (!isBlocked) b.onclick = () => spdPickChoose(i, h.id);
   return b;
 }
 function spdPickMatch(h, q, f){
@@ -5478,15 +5497,20 @@ function spdPickClose(){ SPD_PICK = null; closeSheet(); }
 function spdPickChoose(i, id){
   const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
   const row = cfg.rows[i]; if (!row || !id) return;
-  if (row.l === id) return; /* 리더는 보조로 고를 수 없다 */
-  row.d = id;
+  if (spdPickMode() === "l"){
+    if (row.d === id) row.d = ""; /* 같은 부대 리더·보조 같은 영웅 중복 방지 — 기존 select onchange와 동일 */
+    row.l = id;
+  } else {
+    if (row.l === id) return; /* 리더는 보조로 고를 수 없다 */
+    row.d = id;
+  }
   spdCommit(cfg); spdUpdate();
   spdPickClose();
 }
 function spdPickClear(i){
   const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
   const row = cfg.rows[i]; if (!row) return;
-  row.d = "";
+  if (spdPickMode() === "l") row.l = ""; else row.d = "";
   spdCommit(cfg); spdUpdate();
   spdPickClose();
 }
@@ -5495,19 +5519,23 @@ function spdPickRender(){
   const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
   const body = $("#sheet-body"); if (!body) return;
   body.innerHTML = "";
-  const box = el("div", "spdp"); box.id = "spd-pick"; box.setAttribute("data-row", String(P.i));
-  /* 맨 윗줄: ★ 추천 보조 3명 (리더가 비어 있으면 숨김) */
-  const recs = spdDepTop(cfg, P.i);
-  const rec = el("div", "spdp-rec"); rec.id = "spd-pick-rec";
-  if (recs.length){
-    const hd = el("div", "spdp-hd"); hd.id = "spd-pick-rec-h"; hd.textContent = pick(SPD_PICK_TX.rec); rec.appendChild(hd);
-    const rr = el("div", "spdp-rr"); rr.id = "spd-pick-rec-row";
-    recs.forEach(x => rr.appendChild(spdPickTile(x, P.i)));
-    rec.appendChild(rr);
-  } else rec.hidden = true;
-  box.appendChild(rec);
-  if (recs.length){ const dv = el("div", "spdp-div"); dv.id = "spd-pick-div"; box.appendChild(dv); }
-  /* 구분선 아래: 기존 전체 영웅 목록 (검색 + 병종 필터) */
+  const mode = spdPickMode();
+  const box = el("div", "spdp"); box.id = "spd-pick"; box.setAttribute("data-row", String(P.i)); box.setAttribute("data-mode", mode);
+  /* v38: 리더 모드에서는 ★ 추천 보조 섹션·구분선을 두지 않는다 (보조 모드 전용) — 맨 위부터 검색/필터/전체 목록 */
+  if (mode === "d"){
+    /* 맨 윗줄: ★ 추천 보조 3명 (리더가 비어 있으면 숨김) */
+    const recs = spdDepTop(cfg, P.i);
+    const rec = el("div", "spdp-rec"); rec.id = "spd-pick-rec";
+    if (recs.length){
+      const hd = el("div", "spdp-hd"); hd.id = "spd-pick-rec-h"; hd.textContent = pick(SPD_PICK_TX.rec); rec.appendChild(hd);
+      const rr = el("div", "spdp-rr"); rr.id = "spd-pick-rec-row";
+      recs.forEach(x => rr.appendChild(spdPickTile(x, P.i)));
+      rec.appendChild(rr);
+    } else rec.hidden = true;
+    box.appendChild(rec);
+    if (recs.length){ const dv = el("div", "spdp-div"); dv.id = "spd-pick-div"; box.appendChild(dv); }
+  }
+  /* 구분선 아래(리더 모드는 맨 위): 기존 전체 영웅 목록 (검색 + 병종 필터) */
   const fb = el("div", "spdp-fbar"); fb.id = "spd-pick-fbar";
   const fr = el("div", "spdp-frow");
   const search = el("input", "gsearch"); search.id = "spd-pick-q"; search.type = "text";
@@ -5516,7 +5544,7 @@ function spdPickRender(){
   search.oninput = () => { P.q = search.value; spdPickList(); };
   fr.appendChild(search);
   const nb = el("button", "chip sm spdp-none", "— " + pick(SPD_PICK_TX.none)); nb.type = "button"; nb.id = "spd-pick-none";
-  nb.setAttribute("aria-label", pick(SPD_PICK_TX.noneAria));
+  nb.setAttribute("aria-label", pick(mode === "l" ? SPD_PICK_TX.noneAriaL : SPD_PICK_TX.noneAria));
   nb.onclick = () => spdPickClear(P.i);
   fr.appendChild(nb);
   fb.appendChild(fr);
@@ -5535,12 +5563,16 @@ function spdPickRender(){
   body.appendChild(box);
   spdPickList();
 }
-function spdOpenDeputyPicker(i){
+function spdOpenPicker(i, mode){
   const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
   if (!cfg.rows[i]) return;
-  SPD_PICK = {i: i, q: "", f: "all"};
-  openSheet(pick(SPD_PICK_TX.title).split("{n}").join(String(i + 1)), () => { spdPickRender(); });
+  SPD_PICK = {i: i, m: mode === "l" ? "l" : "d", q: "", f: "all"};
+  const tpl = SPD_PICK.m === "l" ? SPD_PICK_TX.titleL : SPD_PICK_TX.title;
+  openSheet(pick(tpl).split("{n}").join(String(i + 1)), () => { spdPickRender(); });
 }
+/* v37: 보조(부리더) 슬롯 선택창 · v38: 리더 슬롯도 같은 바텀 시트(#spd-pick)를 공용 사용 */
+function spdOpenDeputyPicker(i){ spdOpenPicker(i, "d"); }
+function spdOpenLeaderPicker(i){ spdOpenPicker(i, "l"); }
 function spdBadgeTxt(r){
   if (r.isBase) return pick(SPD_TX.base);
   return pick(SPD_TX.need).split("{p}").join(spdFmt(r.needPct));
@@ -5554,15 +5586,6 @@ function spdTagTxt(x){
   return pick(SPD_COND_TX[x.code] || SPD_TX.cond) + " +" + spdFmt(x.v) + "%";
 }
 let SPD_UI = null;
-function spdFillOpts(sel, opts){
-  sel.innerHTML = "";
-  const o0 = el("option", null, "—"); o0.value = ""; sel.appendChild(o0);
-  [["trans", "gradeTrans"], ["legend", "gradeLegend"]].forEach(([gr, key]) => {
-    const g = el("optgroup"); g.setAttribute("label", t(key));
-    opts[gr].forEach(h => { const o = el("option", null, hdisp(h)); o.value = h.id; g.appendChild(o); });
-    sel.appendChild(g);
-  });
-}
 function spdUpdate(){
   const u = SPD_UI; if (!u) return;
   const cfg = u.cfg;
@@ -5585,7 +5608,6 @@ function spdUpdate(){
     ["l", "d"].forEach(role => {
       const S = R.slots[role];
       const id = role === "l" ? r.l : r.d;
-      const other = role === "l" ? r.d : r.l;
       const h = id ? getHero(id) : null;
       if (S.porId !== id){
         S.porId = id;
@@ -5595,11 +5617,6 @@ function spdUpdate(){
       }
       S.nm.textContent = id ? hdisp(h) : "—";
       S.nm.classList.toggle("none", !id);
-      if (S.sel){ /* v37: 선택창(시트)을 여는 보조 슬롯 버튼은 select가 없다 */
-        S.sel.value = id;
-        const os = S.sel.querySelectorAll("option");
-        for (let k = 0; k < os.length; k++){ const o = os[k]; o.disabled = !!(o.value && other && o.value === other); }
-      }
     });
     R.badge.className = "spd-badge " + r.st;
     R.badge.innerHTML = '<i class="spd-dot"></i><b class="spd-btx">' + esc(spdBadgeTxt(r)) + '</b>';
@@ -5617,7 +5634,6 @@ function spdUpdate(){
 function spdCommit(cfg){ lsave("dls_speed_sync", {n: cfg.n, rows: cfg.rows.map(r => ({t: r.t, l: r.l, d: r.d}))}); }
 function renderSpeedCard(parent){
   const cfg = STATE.spdCfg || (STATE.spdCfg = spdCfgLoad());
-  const opts = spdHeroOpts();
   const card = el("div", "card spd-card"); card.id = "spd-card";
   const hd = el("div", "spd-hd");
   const tt = el("div", "spd-tt");
@@ -5700,20 +5716,15 @@ function renderSpeedCard(parent){
         slots[role] = {lab: db, por: por, img: img, ph: ph, nm: nm, sel: null, porId: undefined};
         return;
       }
-      const lab = el("label", "spd-slot");
-      lab.setAttribute("data-role", role);
-      const sel = el("select", "spd-sel");
-      sel.setAttribute("aria-label", t("leaderTag") + " " + pick(SPD_TX.squad).replace("{n}", String(i + 1)));
-      spdFillOpts(sel, opts);
-      sel.onchange = () => {
-        const v = sel.value || "";
-        if (v && cfg.rows[i].d === v) cfg.rows[i].d = "";  /* 같은 영웅 리더·보조 중복 방지 */
-        cfg.rows[i].l = v;
-        spdCommit(cfg); spdUpdate();
-      };
-      lab.appendChild(por); lab.appendChild(nm); lab.appendChild(sel);
-      mid.appendChild(lab);
-      slots[role] = {lab: lab, por: por, img: img, ph: ph, nm: nm, sel: sel, porId: undefined};
+      /* v38: 리더 슬롯도 네이티브 select 대신 같은 바텀 시트 선택창(#spd-pick)을 여는 버튼으로 통일 */
+      const lb = el("button", "spd-slot spd-lslot");
+      lb.type = "button"; lb.setAttribute("data-role", "l"); lb.id = "spd-lead-" + i;
+      lb.setAttribute("aria-haspopup", "dialog");
+      lb.setAttribute("aria-label", t("leaderTag") + " " + pick(SPD_TX.squad).replace("{n}", String(i + 1)));
+      lb.appendChild(por); lb.appendChild(nm);
+      lb.onclick = () => spdOpenLeaderPicker(i);
+      mid.appendChild(lb);
+      slots[role] = {lab: lb, por: por, img: img, ph: ph, nm: nm, sel: null, porId: undefined};
     });
     row.appendChild(mid);
     const bot = el("div", "spd-bot");
